@@ -54,11 +54,11 @@ function ShapBars({ rows }: { rows: Result["shap"] }) {
 type Sim = { decision: string; probability: number };
 
 export default function Outcome({ result, price, down, onRetry, onRestart }: {
-  result: Result; price: number; down: number;
+  result: Result; price: number | null; down: number | null;
   onRetry: (down: number) => void; onRestart: () => void;
 }) {
   const [note, setNote] = useState("");
-  const [tryDown, setTryDown] = useState(down);
+  const [tryDown, setTryDown] = useState(down ?? 0);
   const [sim, setSim] = useState<Sim>({ decision: result.decision, probability: result.probability });
   const [phone, setPhone] = useState("");
   const [phoneNote, setPhoneNote] = useState("");
@@ -74,7 +74,7 @@ export default function Outcome({ result, price, down, onRetry, onRestart }: {
   }, [result.state, declined]);
 
   useEffect(() => {
-    setTryDown(down);
+    setTryDown(down ?? 0);
     setSim({ decision: result.decision, probability: result.probability });
   }, [down, result.decision, result.probability]);
 
@@ -93,7 +93,9 @@ export default function Outcome({ result, price, down, onRetry, onRestart }: {
     if (r?.ok) setPhone("");
   }
 
-  const maxDown = Math.round(price * 0.8 / 500) * 500;
+  // the slider needs the price and down payment, which the questions may have skipped
+  const canSlide = price != null && down != null;
+  const maxDown = Math.round((price ?? 0) * 0.8 / 500) * 500;
   const changed = tryDown !== down;
 
   return (
@@ -141,11 +143,11 @@ export default function Outcome({ result, price, down, onRetry, onRestart }: {
           </section>
         </div>
 
-        <aside>
+        {canSlide && <aside>
           <section className="slider-box">
             <h2>Try a different down payment</h2>
             <p>Drag to see what the same model says. This doesn't change your result unless you apply with it.</p>
-            <PriceBar price={price} down={tryDown} />
+            <PriceBar price={price ?? 0} down={tryDown} />
             <input type="range" min={0} max={maxDown} step={500} value={tryDown}
                    onChange={(e) => slide(Number(e.target.value))}
                    aria-label="Down payment" aria-valuetext={rupees(tryDown)} />
@@ -159,7 +161,7 @@ export default function Outcome({ result, price, down, onRetry, onRestart }: {
               </p>
             )}
           </section>
-        </aside>
+        </aside>}
       </div>
 
       <details className="under">
@@ -171,7 +173,10 @@ export default function Outcome({ result, price, down, onRetry, onRestart }: {
             <ShapBars rows={result.shap} />
           </div>
           <dl>
-            <dt>Decision made by</dt><dd>{result.model_kind === "lightgbm" ? "LightGBM model" : "LightGBM and CatBoost blend"}</dd>
+            <dt>Decision made by</dt><dd>{result.model_kind === "lightgbm" ? "LightGBM model"
+              : result.model_kind === "lightgbm+catboost" ? "LightGBM and CatBoost blend"
+              : result.model_kind.startsWith("lightgbm, partial") ? "LightGBM model for partial answers" : result.model_kind}</dd>
+            <dt>Questions answered</dt><dd>{result.questions_answered}</dd>
             <dt>Model version</dt><dd>{result.model_version}</dd>
             <dt>Time to score</dt><dd>{result.timing.decision_ms} ms</dd>
             <dt>Time to work out reasons</dt><dd>{result.timing.shap_ms} ms</dd>

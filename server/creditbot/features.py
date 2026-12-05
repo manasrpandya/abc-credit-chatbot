@@ -72,7 +72,61 @@ def tidy(rows):
     fake = (pay > 0) & (pay < lowest_real_income)
     t["income_placeholder"] = fake.astype(float)
     t["Net_salary"] = np.where(fake, np.nan, pay)
+
+    # not a file column: the chat knows the price before it knows the down payment
+    t["Price"] = np.array([to_number(v) for v in rows.get("Price", [math.nan] * n)], dtype=float)
     return t
+
+
+# the questions the chat can ask, in the usual order. a row can know any of them
+questions = ["vehicle", "on_road_price", "down_payment", "pincode", "age", "employment", "income", "active_loans"]
+# a down payment means nothing without the price it comes off
+needs = {"down_payment": "on_road_price"}
+
+
+def known_questions(t):
+    """(rows, questions) bool matrix: which answers a tidied row actually has."""
+    loan = ~np.isnan(t["Loan_Amount"])
+    cols = {
+        "vehicle": t["Model_Description"] != "",
+        "on_road_price": loan | ~np.isnan(t["Price"]),
+        "down_payment": loan,
+        "pincode": t["Pincode"] != "",
+        "age": ~np.isnan(t["Age"]),
+        "employment": t["Employment_Type"] != "",
+        "income": ~np.isnan(t["Net_salary"]) | (t["income_placeholder"] > 0),
+        "active_loans": t["PAST_LOANS_ACTIVE"] != "",
+    }
+    return np.column_stack([cols[q] for q in questions])
+
+
+def hide(t, known):
+    """Blank every answer a row doesn't know. known: (rows, questions) bool, as in known_questions."""
+    k = {q: known[:, i] for i, q in enumerate(questions)}
+    out = dict(t)
+
+    def blank(field, keep):
+        if out[field].dtype == object:
+            out[field] = np.where(keep, out[field], "")
+        else:
+            out[field] = np.where(keep, out[field], np.nan)
+
+    for f in ("Model_Description", "Make_Code", "Model_Variant", "Product_Code"):
+        blank(f, k["vehicle"])
+    with np.errstate(divide="ignore", invalid="ignore"):
+        price = np.where(np.isnan(t["Price"]), t["Loan_Amount"] / (t["LTV"] / 100), t["Price"])
+    out["Price"] = np.where(k["on_road_price"], price, np.nan)
+    for f in ("Loan_Amount", "LTV"):
+        blank(f, k["down_payment"])
+    out["ltv_was_zero"] = np.where(k["down_payment"], t["ltv_was_zero"], 0.0)
+    blank("Pincode", k["pincode"])
+    blank("Final_Tier", k["pincode"])
+    blank("Age", k["age"])
+    blank("Employment_Type", k["employment"])
+    blank("Net_salary", k["income"])
+    out["income_placeholder"] = np.where(k["income"], t["income_placeholder"], 0.0)
+    blank("PAST_LOANS_ACTIVE", k["active_loans"])
+    return out
 
 
 def take(t, idx):
@@ -193,7 +247,10 @@ def base_matrix(t, look):
         return np.array([table.get(k, default) for k in keys], dtype=float)
 
     age, loan, ltv, pay = t["Age"], t["Loan_Amount"], t["LTV"], t["Net_salary"]
-    value = loan / (ltv / 100)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        value = loan / (ltv / 100)
+    if "Price" in t:
+        value = np.where(np.isnan(value), t["Price"], value)
     usable_pay = np.where(pay > 0, pay, np.nan)
     tier_rank = lookup(look["tier_rank"], t["Final_Tier"])
 

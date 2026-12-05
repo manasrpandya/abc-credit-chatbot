@@ -1,4 +1,8 @@
-"""Builds the zip for the github release: python local/build_release.py"""
+"""Builds the zip for the github release: python local/build_release.py
+
+The localhost model (server/creditbot/model_local, about 150 MB, 60 MB zipped) isn't in git, so
+it only reaches people through this zip. Training it needs the data, which isn't shared.
+"""
 import zipfile
 from pathlib import Path
 
@@ -15,9 +19,11 @@ def add_tree(z, folder, into):
 
 def main():
     site = root / "web" / "out"
-    model = root / "server" / "creditbot" / "model_local" / "catboost.cbm"
-    if not site.exists() or not model.exists():
-        raise SystemExit("build the site and train the model first")
+    model = root / "server" / "creditbot" / "model_local" / "meta.json"
+    if not site.exists():
+        raise SystemExit("build the site first: cd web && npm install && npm run build")
+    if not model.exists():
+        raise SystemExit("train the localhost model first: python -m pipeline.train_final")
     out.parent.mkdir(exist_ok=True)
     name = "abc-credit-local"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:

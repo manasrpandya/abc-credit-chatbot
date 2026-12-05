@@ -7,6 +7,8 @@ ourselves. tests/test_trees.py checks this against lightgbm's own numbers.
 import json
 import math
 
+import numpy as np
+
 
 def load_trees(path):
     with open(path, encoding="utf-8") as f:
@@ -28,6 +30,70 @@ def raw_score(trees, x):
             node = node["l"] if _go_left(node, x) else node["r"]
         total += node["v"]
     return total
+
+
+class Forest:
+    """The same trees as flat numpy arrays, to score many rows at once. Walking a csv of
+    100k rows node by node in python takes minutes, this takes seconds."""
+
+    def __init__(self, trees):
+        cols = [[], [], [], [], [], []]
+        self.roots = []
+        for tree in trees:
+            self.roots.append(len(cols[0]))
+            self._flatten(tree, cols)
+        self.feature = np.array(cols[0], dtype=np.int64)
+        self.cut = np.array(cols[1], dtype=float)
+        self.nan_left = np.array(cols[2], dtype=bool)
+        self.left = np.array(cols[3], dtype=np.int64)
+        self.right = np.array(cols[4], dtype=np.int64)
+        self.value = np.array(cols[5], dtype=float)
+        self.roots = np.array(self.roots, dtype=np.int64)
+
+    @staticmethod
+    def _flatten(tree, cols):
+        """Appends the nodes of one tree, children pointing at positions in the shared arrays."""
+        base = len(cols[0])
+        nodes = [tree]
+        i = 0
+        while i < len(nodes):
+            n = nodes[i]
+            if "v" not in n:
+                nodes += [n["l"], n["r"]]
+            i += 1
+        index = {id(n): base + i for i, n in enumerate(nodes)}
+        for n in nodes:
+            leaf = "v" in n
+            cols[0].append(-1 if leaf else n["f"])
+            cols[1].append(0.0 if leaf else n["t"])
+            cols[2].append(False if leaf else n["nan_left"])
+            cols[3].append(0 if leaf else index[id(n["l"])])
+            cols[4].append(0 if leaf else index[id(n["r"])])
+            cols[5].append(n["v"] if leaf else 0.0)
+
+    def raw_scores(self, x, chunk=2000):
+        x = np.asarray(x, dtype=float)
+        out = np.zeros(len(x))
+        width = x.shape[1]
+        for start in range(0, len(x), chunk):
+            part = x[start:start + chunk].ravel()
+            n = len(part) // width
+            # one (tree, row) pair per entry, dropped once it reaches a leaf
+            at = np.repeat(self.roots, n)
+            row = np.tile(np.arange(n), len(self.roots))
+            total = np.zeros(n)
+            while len(at):
+                f = self.feature[at]
+                leaf = f < 0
+                if leaf.any():
+                    total += np.bincount(row[leaf], weights=self.value[at[leaf]], minlength=n)
+                    keep = ~leaf
+                    at, row, f = at[keep], row[keep], f[keep]
+                v = part[row * width + f]
+                go_left = np.where(np.isnan(v), self.nan_left[at], v <= self.cut[at])
+                at = np.where(go_left, self.left[at], self.right[at])
+            out[start:start + n] = total
+        return out
 
 
 def sigmoid(z):

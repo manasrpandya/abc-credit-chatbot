@@ -19,7 +19,7 @@ Mini project for Z6008.
 | Report: fields kept, data issues, model, metrics, latency, X and Y | [report/report.md](report/report.md) |
 | Decision kept away from the language model | the decision is `probability >= cut-off` in [scorer.py](server/creditbot/scorer.py), tested in [tests/](tests) |
 
-decisions takes 530 ms (median), 731 ms at the 95th percentile, on the hosted site.
+**X = 3 minutes, Y = 1 second.** A decision takes 530 ms (median), 731 ms at the 95th percentile, on the hosted site.
 
 
 ## How it works
@@ -41,6 +41,7 @@ three steps:
                         missing, it calls the credit model:
                               │
                               ├──► LightGBM ► probability ≥ 11.5% ? declined : approved
+                              │    (localhost: the stacked model, cut-off 13.1%)
                               │               + SHAP reasons, what-if, audit log
                               ▼
                      3. REPLY        language model
@@ -71,12 +72,46 @@ On a 20% test split that was kept locked during model selection (21,686 rows):
 | | AUC | Avg. precision | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|
 | Always approve | 0.500 | 0.053 | 94.7% | 0% | 0% | 0 |
-| Hosted model (LightGBM) | 0.799 | 0.199 | 87.6% | 18.9% | 41.1% | 0.259 |
-| Localhost model (LightGBM + CatBoost) | 0.801 | 0.200 | 85.0% | 17.5% | 49.7% | 0.259 |
+| Hosted model (LightGBM, cut-off 11.5%) | 0.799 | 0.199 | 87.6% | 18.9% | 41.1% | 0.259 |
+| **Localhost model (stacked, cut-off 13.1%)** | **0.804** | **0.204** | **89.2%** | **20.7%** | **37.1%** | **0.266** |
 
-Precision, recall and F1 are for the declined class. That split turned out to be a kind one: refitting on 8 other random
+Precision, recall and F1 are for the declined class. The localhost model is the one we'd use for the hidden test set.
+In 5 fold cross validation on the development rows it scores 0.788 AUC, against 0.785 for the hosted one. That split turned out to be a kind one: refitting on 8 other random
 splits gave AUCs of 0.786 to 0.798, so about **0.79** is the fair number to expect on new data. With shuffled labels the
 pipeline scores 0.50, so nothing is leaking.
+
+### The localhost model
+
+We tried a lot of models on the development rows (more LightGBM and CatBoost settings, XGBoost, several neural
+networks) and kept the simplest mix that helped:
+
+- **Trees:** 5 LightGBM models with decline rate encodings fitted out of fold (pincode prefixes from 2 to 6 digits,
+  make, variant and model, and pairs such as pincode area by product), and 5 CatBoost models that encode the
+  categories themselves. Each set is averaged, then the two are averaged on the logit scale.
+- **Linear:** a logistic regression on cubic splines of the numbers and one-hot categories, including pincode prefixes.
+- **Stack:** a logistic regression on the two logits, fitted on out-of-fold predictions: 0.70 × trees + 0.33 × linear.
+
+| On the locked test rows | AUC | Avg. precision |
+|---|---|---|
+| LightGBM part | 0.801 | 0.206 |
+| CatBoost part | 0.801 | 0.199 |
+| Trees (both) | 0.803 | 0.204 |
+| Spline logistic | 0.800 | 0.191 |
+| **Stack** | **0.804** | **0.204** |
+
+The two parts are different enough (the linear one has no trees at all) that stacking adds a little. The gain over
+the hosted model is small, about 0.003 to 0.005 AUC, and we know the metric used on the hidden set isn't given, so we
+picked the cut-off where F1 on the declined class peaks in cross validation, **13.1%**. For reference:
+
+| Cut-off rule (chosen on development rows) | Cut-off | Accuracy | Precision | Recall | F1 | Declined |
+|---|---|---|---|---|---|---|
+| **Best F1 (used)** | **13.1%** | **89.2%** | **20.7%** | **37.1%** | **0.266** | **9.4%** |
+| Lowest cost, a bad approval 8x a lost customer | 10.3% | 85.5% | 17.9% | 49.5% | 0.263 | 14.5% |
+| Best accuracy | 58.4% | 94.8% | 100% | 0.3% | 0.005 | 0.01% |
+
+(Locked test rows.) Best accuracy is just "approve almost everyone", which is why we don't use it.
+`python -m pipeline.train_final` rebuilds all of this, and the numbers are in
+[report/results/final_model.json](report/results/final_model.json).
 
 The full reasoning is in [report/report.md](report/report.md), and the data exploration is in
 [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb).
@@ -90,10 +125,14 @@ The full reasoning is in [report/report.md](report/report.md), and the data expl
   input, and it's kept only if the message actually mentions that topic.
 - **Reasons come from the model itself.** TreeSHAP values, grouped by question, under a disclaimer.
 - **What-if slider.** Drag the down payment and the real model re-scores live.
-- **Eight questions fill fifteen columns.** The vehicle answer fills make, model, variant and product, and the pincode
-  fills tier and area. Each question was tested for what it adds.
+- **It asks only what it needs.** After each answer it scores what it knows and asks the question that best settles
+  this applicant's decision, then stops once the rest has under a 1% chance of changing it. That's 4.8 questions on
+  average instead of 8, with the same accuracy (see [Asking fewer questions](#asking-fewer-questions)).
+- **Score a whole file.** The Score a file page, `/api/score` and `python -m pipeline.predict` all take a csv in the
+  training layout and give back predictions, plus accuracy, F1, AUC and a confusion matrix if it has a Decision column.
 - **Tamper-evident log.** Each row hashes the previous one, so an edited entry breaks the chain.
-- **A stronger offline version.** The release zip runs a LightGBM and CatBoost blend on your own machine.
+- **A stronger offline version.** The release zip runs a bigger model on your own machine: LightGBM and CatBoost
+  blended, then stacked with a spline logistic regression. It's also what scores files there.
 
 ## Choosing the questions
 
@@ -102,6 +141,37 @@ carry most of the signal. All eight questions score 0.784. Six would score almos
 income as asked in the requirements. Gender would add 0.0003 AUC, so it's left out, credits to the Responsible AI course. additionally, residence and education were dropped.
 
 ![questions vs auc](report/figures/questions_vs_auc.png)
+
+## Asking fewer questions
+
+Every applicant gets their own sequence. A second LightGBM, fitted on copies of the rows with random questions hidden,
+scores any partial application, and a small model estimates the chance that the answers still missing would flip
+the decision. The chat asks the question that lowers that chance most and stops once it's under 1% (the age is always
+asked, for the 18+ rule). Replayed on the locked test rows with each row's own answers:
+
+| Setting | Questions, mean (median) | Accuracy | F1 (declined) | Same decision as asking all |
+|---|---|---|---|---|
+| Ask all 8 | 8 (8) | 87.6% | 0.259 | 100% |
+| **Stop below 1% (used)** | **4.8 (4)** | **87.7%** | **0.259** | **99.93%** |
+| Stop below 5% | 4.2 (3) | 87.8% | 0.254 | 99.44% |
+
+The setting is `CREDITBOT_MAX_RISK` (default 0.01), and `CREDITBOT_ASK_ALL=1` goes back to asking everything. The
+applicant can still add a skipped answer before the decision. Details in section 9 of the report, and
+`python -m pipeline.partial` refits it (about 10 minutes on 2 threads).
+
+On localhost the stacked model makes the final call, so the stopping rule was fitted again against its decisions
+(`python -m pipeline.partial --final --refit`), and stops below 0.5% there. Same replay, stacked model:
+
+| Setting | Questions, mean (median) | Accuracy | F1 (declined) | Same decision as asking all |
+|---|---|---|---|---|
+| Ask all 8 | 8 (8) | 88.3% | 0.264 | 100% |
+| Hosted rule as it was, stop below 1% | 4.8 (4) | 88.4% | 0.265 | 99.88% |
+| **Refitted, stop below 0.5% (used)** | **5.0 (4)** | **88.4%** | **0.264** | **99.95%** |
+| Refitted, stop below 1% | 4.8 (4) | 88.4% | 0.264 | 99.86% |
+
+With the refitted rule 11 of 21,686 decisions differ from asking everything: 1 was right with every answer and wrong
+early, 10 the other way round. The chat never asks education or residence, so these numbers have them blank, which
+is why "ask all 8" sits a bit under the table above (0.803 AUC instead of 0.804).
 
 ## Choosing the cut-off
 
@@ -174,7 +244,10 @@ Then, with `.venv/bin/python` (or `.venv\Scripts\python`) as `python`:
 ```sh
 python -m pytest tests                 # no csv needed
 python -m pipeline.search_fields       # which questions are worth asking
-python -m pipeline.train               # compare models, evaluate, export
+python -m pipeline.train               # compare models, evaluate, export the hosted model
+python -m pipeline.train_final         # the localhost model, about 35 minutes on 4 threads
+python -m pipeline.partial             # partial answers model and question policy
+python -m pipeline.partial --final --refit && python -m pipeline.partial --save-final 0.005
 python -m pipeline.stability           # repeat on other splits, shuffled label check
 python -m pipeline.figures             # charts for the report
 python -m pipeline.site_data           # numbers for the site
@@ -187,11 +260,33 @@ the whole thing, or use `npm run dev` in `web` next to `uvicorn main:app --app-d
 ## Scoring a new file
 
 ```sh
-python -m pipeline.predict test.csv predictions.csv            # hosted model
-python -m pipeline.predict test.csv predictions.csv --better   # blended model
+python -m pipeline.predict test.csv predictions.csv            # stacked model, if model_local has it
+python -m pipeline.predict test.csv predictions.csv --hosted   # the smaller hosted model
 ```
 
-The input has the same columns as the training file, without `Decision`. Blank cells and unseen categories are fine.
+The output has `ID`, `P(DECLINED)` and `Decision` for every row, in the input order. The input has the same columns as
+the training file. Columns can be in any order or case, missing, or extra, and blank cells, unseen categories,
+semicolons and Windows line endings are all fine, and so are amounts written like "1,20,000" and text where a number
+should be (read as blank). If it has a `Decision` column, accuracy, precision, recall, F1 and AUC are printed. Rows
+missing a whole answer (no age, say) are scored by the partial-answer model. With the stacked model 20,000 rows take
+about 10 seconds on a laptop, 2.5 with the hosted one.
+
+The same is on the site under **Score a file** (upload, download the predictions, see the metrics), and as an api:
+
+```sh
+curl --data-binary @test.csv "http://127.0.0.1:8000/api/score?format=csv" -o predictions.csv
+```
+
+Without `?format=csv` it returns json with the summary and the csv. Uploaded files aren't kept, and the audit log
+records only the counts and metrics.
+
+### Plugging in another model
+
+[scorer.py](server/creditbot/scorer.py) uses the full model whenever every answer is known. A different model can take
+that place without other changes: any object with `batch_probability(rows)` returning P(DECLINED) per row and a
+`threshold`, where `rows` maps each training column to a list of raw values. Name it in `CREDITBOT_FULL_MODEL` as
+`package.module:name`. The chat, the file scoring and the api all go through it. The localhost model
+([final_model.py](server/creditbot/final_model.py)) plugs in exactly this way.
 
 ## What's where
 

@@ -1,6 +1,6 @@
 """Starts the localhost version: python run_local.py
 
-Serves the built site and the api together on one port, with the stronger blended model
+Serves the built site and the api together on one port, with the stronger stacked model
 if it's there, and keeps its audit log in a local sqlite file.
 """
 import os
@@ -36,13 +36,17 @@ def main():
     os.environ.pop("DATABASE_URL", None)
     os.environ.pop("POSTGRES_URL", None)
 
-    better = (root / "server" / "creditbot" / "model_local" / "catboost.cbm").exists()
-    if better and "--hosted-model" not in sys.argv:
+    if "--hosted-model" not in sys.argv:
         try:
             import catboost  # noqa: F401
-            os.environ["CREDITBOT_MODEL"] = "local"
-        except ImportError:
-            print("catboost isn't installed, so using the lighter hosted model instead.")
+            import scipy  # noqa: F401
+            from creditbot import final_model
+            if final_model.available():
+                os.environ["CREDITBOT_MODEL"] = "local"
+            else:
+                print("server/creditbot/model_local is missing, so using the lighter hosted model.")
+        except ImportError as err:
+            print(f"{err.name} isn't installed, so using the lighter hosted model.")
     if os.environ.get("CREDITBOT_MODEL") != "local":
         print("running with the hosted model")
 

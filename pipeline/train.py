@@ -21,7 +21,6 @@ from creditbot import features as fx
 
 results_dir = root / "report" / "results"
 model_dir = root / "server" / "creditbot" / "model"
-local_dir = root / "server" / "creditbot" / "model_local"
 
 # cost of approving a bad case vs turning away a good one, see report section 6
 cost_ratio = 8.0
@@ -277,12 +276,8 @@ def main():
     write_json(model_dir / "rates.json", rates)
     write_json(model_dir / "meta.json", meta)
 
-    final_cat = fit_cat(t_all, y, look, cat_trees)
-    local_dir.mkdir(parents=True, exist_ok=True)
-    final_cat.save_model(str(local_dir / "catboost.cbm"))
-    write_json(local_dir / "meta.json", {**meta, "kind": "lightgbm+catboost",
-                                         "threshold": round(blend_cut, 4), "calibration": blend_cal})
-    print("exported to", model_dir, "and", local_dir)
+    # the localhost model is trained separately, see pipeline/train_final.py
+    print("exported to", model_dir)
 
 
 if __name__ == "__main__":

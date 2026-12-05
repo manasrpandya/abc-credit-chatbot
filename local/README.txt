@@ -25,8 +25,12 @@ audit log
   needed on localhost.
 
 scoring a csv (the hidden test set for example)
-  mac or linux:  .venv/bin/python -m pipeline.predict test.csv predictions.csv --better
-  windows:       .venv\Scripts\python -m pipeline.predict test.csv predictions.csv --better
+  easiest: open "Score a file" in the site, pick the csv, then download the predictions.
+  or from a terminal in this folder:
+    mac or linux:  .venv/bin/python -m pipeline.predict test.csv predictions.csv
+    windows:       .venv\Scripts\python -m pipeline.predict test.csv predictions.csv
+  the output has ID, P(DECLINED) and Decision. if the csv has a Decision column, the
+  accuracy, precision, recall, f1 and auc are shown too.
 
 if something goes wrong
   port taken:     set PORT=8001 (windows) or PORT=8001 sh start_mac_linux.sh (mac, linux)

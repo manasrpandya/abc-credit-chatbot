@@ -34,6 +34,13 @@ export default function HowItDecides() {
         that shows how a bigger down payment would change the result.
       </p>
 
+      <h2>Why you might get fewer questions</h2>
+      <p>
+        After each answer we check how settled the result already is. Once the answers still missing are very
+        unlikely to change it, we stop asking, so most people answer four or five questions rather than eight. You can
+        still add any detail we skipped before you see the result.
+      </p>
+
       <h2>How far to trust it</h2>
       <p>
         It catches about {pct(t.recall)} of the applications that were declined in the past, and it isn&apos;t perfect:

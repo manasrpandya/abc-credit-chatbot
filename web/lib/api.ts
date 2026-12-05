@@ -34,7 +34,8 @@ export type Turn = {
   answers: AnswerRow[];
   price: number | null;
   down: number | null;
-  progress: { done: number; total: number };
+  progress: { answered: number; settled: number };  // settled: how close the answers are to deciding, 0 to 1
+  can_add: { key: string; label: string }[];          // questions skipped so far, which can still be answered
   question: Question | null;
   stage: "asking" | "review" | "ineligible";
   ask?: boolean;      // false when the assistant already asked the next question in its own words
@@ -54,6 +55,7 @@ export type Result = {
   against: Reason[];
   shap: { factor: string; label: string; effect: number }[];
   what_if: { extra_down_payment: number; new_loan: number; new_ltv: number } | null;
+  questions_answered: number;
   next_steps: string[];
   disclaimer: string;
   timing: Record<string, number>;

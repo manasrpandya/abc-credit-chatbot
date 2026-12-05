@@ -1,0 +1,212 @@
+{
+ "rows": {
+  "dev": 86736,
+  "test": 21686
+ },
+ "recipe": {
+  "seeds": 5,
+  "lightgbm": {
+   "objective": "binary",
+   "learning_rate": 0.02,
+   "num_leaves": 15,
+   "min_child_samples": 100,
+   "subsample": 0.8,
+   "subsample_freq": 1,
+   "colsample_bytree": 0.4,
+   "reg_lambda": 5.0,
+   "verbose": -1,
+   "num_threads": 4,
+   "rounds": 600
+  },
+  "catboost": {
+   "learning_rate": 0.04,
+   "depth": 6,
+   "l2_leaf_reg": 10,
+   "rsm": 0.5,
+   "verbose": 0,
+   "thread_count": 4,
+   "rounds": 834
+  },
+  "rounds_scale": {
+   "fold": 1.0,
+   "dev": 1.15,
+   "all": 1.25
+  },
+  "linear_c": 0.1
+ },
+ "stack": {
+  "trees": 0.7021,
+  "linear": 0.3256,
+  "intercept": 0.0954
+ },
+ "parts": {
+  "dev_out_of_fold": {
+   "lightgbm": {
+    "auc": 0.7864,
+    "ap": 0.1794
+   },
+   "catboost": {
+    "auc": 0.784,
+    "ap": 0.1784
+   },
+   "trees": {
+    "auc": 0.7869,
+    "ap": 0.1807
+   },
+   "linear": {
+    "auc": 0.7834,
+    "ap": 0.1742
+   }
+  },
+  "test": {
+   "lightgbm": {
+    "auc": 0.801,
+    "ap": 0.2055
+   },
+   "catboost": {
+    "auc": 0.8009,
+    "ap": 0.1987
+   },
+   "trees": {
+    "auc": 0.8026,
+    "ap": 0.2044
+   },
+   "linear": {
+    "auc": 0.7999,
+    "ap": 0.1906
+   }
+  }
+ },
+ "dev_out_of_fold": {
+  "auc": 0.7877,
+  "ap": 0.1812
+ },
+ "test": {
+  "auc": 0.8038,
+  "ap": 0.2041
+ },
+ "cuts": {
+  "f1": {
+   "cut": 0.131,
+   "dev": {
+    "threshold": 0.131,
+    "tp": 1631,
+    "fp": 6579,
+    "fn": 2927,
+    "tn": 75599,
+    "accuracy": 0.8904,
+    "precision": 0.1987,
+    "recall": 0.3578,
+    "f1": 0.2555,
+    "declined_share": 0.0947,
+    "approval_recall": 0.9199
+   },
+   "test": {
+    "threshold": 0.131,
+    "tp": 423,
+    "fp": 1620,
+    "fn": 717,
+    "tn": 18926,
+    "accuracy": 0.8922,
+    "precision": 0.207,
+    "recall": 0.3711,
+    "f1": 0.2658,
+    "declined_share": 0.0942,
+    "approval_recall": 0.9212
+   }
+  },
+  "accuracy": {
+   "cut": 0.584,
+   "dev": {
+    "threshold": 0.584,
+    "tp": 2,
+    "fp": 2,
+    "fn": 4556,
+    "tn": 82176,
+    "accuracy": 0.9474,
+    "precision": 0.5,
+    "recall": 0.0004,
+    "f1": 0.0009,
+    "declined_share": 0.0,
+    "approval_recall": 1.0
+   },
+   "test": {
+    "threshold": 0.584,
+    "tp": 3,
+    "fp": 0,
+    "fn": 1137,
+    "tn": 20546,
+    "accuracy": 0.9476,
+    "precision": 1.0,
+    "recall": 0.0026,
+    "f1": 0.0052,
+    "declined_share": 0.0001,
+    "approval_recall": 1.0
+   }
+  },
+  "cost_8x": {
+   "cut": 0.103,
+   "dev": {
+    "threshold": 0.103,
+    "tp": 2144,
+    "fp": 10551,
+    "fn": 2414,
+    "tn": 71627,
+    "accuracy": 0.8505,
+    "precision": 0.1689,
+    "recall": 0.4704,
+    "f1": 0.2485,
+    "declined_share": 0.1464,
+    "approval_recall": 0.8716
+   },
+   "test": {
+    "threshold": 0.103,
+    "tp": 564,
+    "fp": 2580,
+    "fn": 576,
+    "tn": 17966,
+    "accuracy": 0.8545,
+    "precision": 0.1794,
+    "recall": 0.4947,
+    "f1": 0.2633,
+    "declined_share": 0.145,
+    "approval_recall": 0.8744
+   }
+  }
+ },
+ "chat_setting": {
+  "blank": [
+   "Qualifications",
+   "Resident_Type"
+  ],
+  "test": {
+   "auc": 0.8033,
+   "ap": 0.2035
+  },
+  "test_at_threshold": {
+   "threshold": 0.131,
+   "tp": 453,
+   "fp": 1845,
+   "fn": 687,
+   "tn": 18701,
+   "accuracy": 0.8832,
+   "precision": 0.1971,
+   "recall": 0.3974,
+   "f1": 0.2635,
+   "declined_share": 0.106,
+   "approval_recall": 0.9102
+  },
+  "same_decision_as_with_them": 0.988
+ },
+ "threshold": 0.131,
+ "threshold_rule": "best F1 for DECLINED on the stacker's out of fold predictions",
+ "hosted_model_test": {
+  "auc": 0.7995,
+  "ap": 0.1992,
+  "threshold": 0.115,
+  "accuracy": 0.8761,
+  "precision": 0.1888,
+  "recall": 0.4114,
+  "f1": 0.2588
+ }
+}

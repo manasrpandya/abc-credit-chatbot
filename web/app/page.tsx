@@ -93,8 +93,14 @@ export default function Home() {
     if (!turn) return;
     const cleared = await post<Turn>("edit", { state: result?.state ?? turn.state, key: "down_payment" });
     const filled = await post<Turn>("answer", { state: cleared.state, value: String(down) });
-    setTurn(filled);
-    decide(filled.state);
+    if (filled.stage === "review") {
+      setTurn(filled);
+      decide(filled.state);
+    } else {
+      // the new down payment left the decision open again, so the chat asks what it needs
+      setResult(null);
+      takeTurn(filled);
+    }
   }
 
   if (!turn && !busy) {
@@ -114,13 +120,13 @@ export default function Home() {
     );
   }
 
-  if (result && turn?.price != null && turn.down != null) {
+  if (result && turn) {
     return <Outcome result={result} price={turn.price} down={turn.down} onRetry={retry}
                     onRestart={() => { setTurn(null); setResult(null); setLines([]); }} />;
   }
 
   const q: Question | null = turn?.question ?? null;
-  const share = turn ? (turn.progress.done / Math.max(turn.progress.total, 1)) * 100 : 0;
+  const share = turn ? turn.progress.settled * 100 : 0;
 
   return (
     <>
@@ -147,6 +153,14 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
+              {turn.can_add.length > 0 && (
+                <p className="can-add">
+                  That&apos;s enough to decide. You can still add:{" "}
+                  {turn.can_add.map((c) => (
+                    <button key={c.key} className="chip" onClick={() => change(c.key)}>{c.label}</button>
+                  ))}
+                </p>
+              )}
               <button className="primary" onClick={() => decide(turn.state)}>Get my decision</button>
               <form className="typed" onSubmit={sendTyped}>
                 <input ref={field} value={typed} onChange={(e) => setTyped(e.target.value)}
@@ -196,6 +210,13 @@ export default function Home() {
             </ul>
           ) : (
             <p className="sheet-empty">Your answers show up here as you go.</p>
+          )}
+          {turn && turn.stage !== "ineligible" && (
+            <p className="sheet-note">
+              {turn.stage === "review"
+                ? `${turn.progress.answered} ${turn.progress.answered === 1 ? "answer was" : "answers were"} enough to decide.`
+                : "We only ask what your answers still leave open, so the number of questions depends on you."}
+            </p>
           )}
         </aside>
       </main>

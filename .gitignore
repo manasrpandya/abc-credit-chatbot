@@ -12,6 +12,7 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 catboost_info/
+catboost_*/
 .pytest_cache/
 
 node_modules/

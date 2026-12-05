@@ -501,3 +501,19 @@ details.raw summary { cursor: pointer; color: var(--muted); }
   .audit-table div { grid-template-columns: 1fr 1fr; }
   .audit-table em { display: none; }
 }
+
+/* scoring a file */
+.drop { display: flex; align-items: center; justify-content: center; min-height: 120px; margin: 28px 0 8px;
+        border: 1.5px dashed var(--line); border-radius: 14px; cursor: pointer; color: var(--muted); font-size: 17px; }
+.drop:hover { border-color: var(--muted); color: var(--text); background: var(--surface); }
+.drop.busy { cursor: progress; color: var(--text); }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file-notes { color: var(--muted); padding-left: 18px; max-width: 62ch; }
+.file-notes li { margin: 6px 0; }
+.page pre.code { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+                 overflow-x: auto; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px; }
+
+/* answers the questions skipped, which can still be added */
+.can-add { margin: 14px 0 0; color: var(--muted); font-size: 14.5px; }
+.can-add .chip { padding: 4px 11px; font-size: 14px; margin: 6px 6px 0 0; }
+.sheet-note { color: var(--faint); font-size: 14.5px; margin-top: 14px; }

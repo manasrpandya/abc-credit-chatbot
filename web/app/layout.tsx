@@ -21,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Link href="/" className="brand">ABC Credit</Link>
           <nav>
             <Link href="/how-it-decides/">How it decides</Link>
+            <Link href="/score/">Score a file</Link>
             <Link href="/audit/">Audit log</Link>
           </nav>
         </header>

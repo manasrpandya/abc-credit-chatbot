@@ -1,10 +1,13 @@
-"""The application flow. A plain state machine owns the order and the rules. The llm can help
-read a messy message or answer a side question, but everything it returns goes through the
-same validators as a typed answer, and it never touches the decision."""
+"""The application flow. Plain code owns the rules and picks the next question: the question
+policy (policy.py) asks whatever best settles this applicant's decision, and stops as soon as
+the rest is very unlikely to change it. The llm can help read a messy message or answer a side
+question, but everything it returns goes through the same validators as a typed answer, and it
+never touches the decision."""
 import base64
 import hashlib
 import hmac
 import json
+import math
 import os
 import re
 import secrets
@@ -14,6 +17,7 @@ import uuid
 from . import audit, nim, parsing, privacy
 from .scorer import load_scorer
 
+# every question there is, in the order answers are processed (the down payment check needs the price)
 order = ["vehicle", "on_road_price", "down_payment", "pincode", "age", "employment", "income", "active_loans"]
 
 employment_options = [("Salaried", "SAL"), ("Self-employed", "SEP"), ("Farming", "AGR"),
@@ -125,10 +129,15 @@ def rupees(n):
     return "₹" + ",".join(parts) + "," + tail
 
 
+_catalogues = {}
+
+
 def catalogue():
-    look = load_scorer_for_mode().look
-    names = sorted(look["model_price"])
-    return {n: parsing.clean_model_name(n) for n in names}
+    scorer = load_scorer_for_mode()
+    if id(scorer) not in _catalogues:
+        names = sorted(scorer.look["model_price"])
+        _catalogues[id(scorer)] = {n: parsing.clean_model_name(n) for n in names}
+    return dict(_catalogues[id(scorer)])
 
 
 def families():
@@ -164,12 +173,49 @@ def is_needed(key, a):
     return True
 
 
-def next_key(state):
+def max_risk():
+    """How sure we want to be before deciding: the chance that the remaining answers would
+    still change the decision. See pipeline/partial.py for how this was picked."""
+    try:
+        return float(os.environ.get("CREDITBOT_MAX_RISK", ""))
+    except ValueError:
+        return None
+
+
+_plans = {}
+
+
+def plan(state):
+    """(next question or None, risk that the decision on the answers so far would change)."""
     a = state["a"]
-    for key in order:
-        if is_needed(key, a) and key not in a:
-            return key
-    return None
+    for want in state.get("want") or []:
+        if want in order and want not in a and is_needed(want, a):
+            return want, None
+    asked = [key in a or not is_needed(key, a) for key in order]
+    if all(asked):
+        return None, 0.0
+    scorer = load_scorer_for_mode()
+    if scorer.policy is None or os.environ.get("CREDITBOT_ASK_ALL") == "1":
+        # no policy exported, or asked to: every question, in the usual order
+        return order[asked.index(False)], None
+    memo = json.dumps([a, scorer.version], sort_keys=True, default=str)
+    if memo not in _plans:
+        application = to_application(a)
+        p = scorer.probability(application)
+        _plans[memo] = scorer.policy.plan(p, scorer.known(application), asked, max_risk=max_risk())
+        if len(_plans) > 2000:
+            _plans.clear()
+    return _plans[memo]
+
+
+def next_key(state):
+    return plan(state)[0]
+
+
+def unanswered(state):
+    a = state["a"]
+    return [key for key in order if key not in a and is_needed(key, a)
+            and not (key == "down_payment" and "on_road_price" not in a)]
 
 
 def question_for(state, key):
@@ -288,6 +334,8 @@ def set_answer(state, key, value):
     a = state["a"]
     old = a.get(key)
     a[key] = value
+    if key in (state.get("want") or []):
+        state["want"].remove(key)
     # replacing the vehicle or price makes the later money answers stale. a first answer doesn't,
     # someone can give the price and down payment before picking the exact model
     if key == "vehicle" and old is not None and old != value:
@@ -320,12 +368,25 @@ def _ack(key, value, a):
 
 
 def to_application(a):
-    price, down = a["on_road_price"], a["down_payment"]
-    loan = price - down
-    return {"Model_Description": a.get("vehicle") or "", "Loan_Amount": loan,
-            "LTV": round(loan / price * 100, 2), "Pincode": a["pincode"], "Age": a["age"],
-            "Employment_Type": a["employment"], "Net_salary": a.get("income", 0),
-            "PAST_LOANS_ACTIVE": "PAST_LOANS_ACTIVE" if a["active_loans"] else "NO_PAST_LOANS"}
+    """The answers so far in the training file's layout. Anything not asked stays out, and the
+    scorer treats it as unknown."""
+    out = {"Model_Description": a.get("vehicle") or ""}
+    if "on_road_price" in a:
+        out["Price"] = a["on_road_price"]
+        if "down_payment" in a:
+            loan = a["on_road_price"] - a["down_payment"]
+            out.update(Loan_Amount=loan, LTV=round(loan / a["on_road_price"] * 100, 2))
+    if "pincode" in a:
+        out["Pincode"] = a["pincode"]
+    if "age" in a:
+        out["Age"] = a["age"]
+    if "employment" in a:
+        out["Employment_Type"] = a["employment"]
+    if "income" in a:
+        out["Net_salary"] = a["income"]
+    if "active_loans" in a:
+        out["PAST_LOANS_ACTIVE"] = "PAST_LOANS_ACTIVE" if a["active_loans"] else "NO_PAST_LOANS"
+    return out
 
 
 def summary_value(key, v):
@@ -378,17 +439,42 @@ def remember(state, role, text):
         del h[:-30]
 
 
+def _progress(state, key, risk):
+    """How close we are to a decision, for the bar at the top. The number of questions isn't
+    fixed, so this follows how settled the decision is, and never moves back."""
+    a = state["a"]
+    answered = sum(1 for k in order if k in a and is_needed(k, a))
+    if key is None:
+        share = 1.0
+    elif risk is None:
+        share = answered / (answered + 2)
+    else:
+        start, goal = 0.12, max_risk() or load_scorer_for_mode().policy.max_risk
+        share = min(max(math.log(start / max(risk, 1e-6)) / math.log(start / goal), 0.0), 1.0) * 0.9
+        share = max(share, answered / (answered + 3))
+    before = state.get("bar", 0.0)
+    if key is not None and before < 1:
+        share = max(share, before)
+    state["bar"] = round(share, 3)
+    return {"answered": answered, "settled": round(share, 3)}
+
+
 def _reply(state, messages, events, ask=True):
-    key = next_key(state)
+    key, risk = plan(state)
     payload = {"messages": messages, "answers": summary_rows(state["a"]),
                "price": state["a"].get("on_road_price"), "down": state["a"].get("down_payment"),
-               "progress": {"done": sum(1 for k in order if k in state["a"] and is_needed(k, state["a"])),
-                            "total": sum(1 for k in order if is_needed(k, state["a"]))}}
+               "progress": _progress(state, key, risk),
+               "can_add": [{"key": k, "label": dict(field_labels)[k]} for k in unanswered(state)]}
     if state.get("ineligible"):
         payload.update(question=None, stage="ineligible")
     elif key is None:
         payload.update(question=None, stage="review")
+        if not state.get("review"):
+            state["review"] = True
+            events.append(("enough_to_decide", {"answered": payload["progress"]["answered"],
+                                                "risk": None if risk is None else round(risk, 4)}))
     else:
+        state["review"] = False
         q = question_for(state, key)
         payload.update(question=q, stage="asking")
         events.append(("question_asked", {"key": key, "text": q["text"]}))
@@ -531,10 +617,10 @@ def answer(token, text=None, value=None):
         from . import agent
         handled = agent.turn(state, raw, events)
         if handled is not None:
-            reply, result = handled
+            reply, result, ask = handled
             if state.get("ineligible"):
-                reply = _after_answer(state, ["age"])[0]
-            payload = _reply(state, [reply] if reply else [], events, ask=not reply)
+                reply, ask = _after_answer(state, ["age"])[0], False
+            payload = _reply(state, [reply] if reply else [], events, ask=ask or not reply)
             if result:
                 payload["result"] = result
             return payload
@@ -544,7 +630,7 @@ def answer(token, text=None, value=None):
 
     key = next_key(state)
     if key is None:
-        return _reply(state, ["That's everything. Check your details below."], events)
+        return _reply(state, ["That's enough to decide. Check your details below, or tap a detail to add it."], events)
 
     # chips and direct picks skip all parsing
     if key == "vehicle" and raw.startswith("family:"):
@@ -609,17 +695,23 @@ def _after_answer(state, keys):
 
 
 def edit(token, key):
+    """Change an answer, or add one the questions skipped. Either way it's asked next."""
     state = unseal(token)
     if state is None or key not in order:
         return None
-    state["a"].pop(key, None)
-    if key == "vehicle":
-        state["a"].pop("on_road_price", None)
-        state["a"].pop("down_payment", None)
-    if key == "on_road_price":
-        state["a"].pop("down_payment", None)
+    if key == "down_payment" and "on_road_price" not in state["a"]:
+        key = "on_road_price"
+    if key == "income" and not is_needed("income", state["a"]):
+        key = "employment"
+    a = state["a"]
+    had = key in a
+    # a new vehicle or price makes the money answers after it stale, so those are asked again too
+    follow = {"vehicle": ["on_road_price", "down_payment"], "on_road_price": ["down_payment"]}.get(key, [])
+    state["want"] = [key] + [k for k in follow if k in a]
+    for k in [key] + follow:
+        a.pop(k, None)
     state["out"] = None
-    return _reply(state, [], [("answer_cleared", {"key": key})])
+    return _reply(state, [], [("answer_cleared" if had else "answer_added", {"key": key})])
 
 
 def _reasons(ranked, decision, ltv):
@@ -664,11 +756,11 @@ def submit(token):
     t = time.perf_counter()
     ranked = scorer.explain(application)
     shap_ms = (time.perf_counter() - t) * 1000
-    reasons, against = _reasons(ranked, result["decision"], application["LTV"])
+    reasons, against = _reasons(ranked, result["decision"], application.get("LTV", 0))
 
     t = time.perf_counter()
     what_if = None
-    if result["decision"] == "declined":
+    if result["decision"] == "declined" and "Loan_Amount" in application:
         what_if = scorer.what_if_down_payment(application, state["a"]["on_road_price"])
     what_if_ms = (time.perf_counter() - t) * 1000
 
@@ -681,7 +773,8 @@ def submit(token):
     t = time.perf_counter()
     audit.write_many(state["sid"], [
         ("application", {"answers": _masked_answers(state["a"]),
-                         "derived": {"loan_amount": application["Loan_Amount"], "ltv": application["LTV"]}}),
+                         "derived": {"loan_amount": application.get("Loan_Amount"), "ltv": application.get("LTV")},
+                         "not_asked": unanswered(state)}),
         ("features", feature_values),
         ("decision", {**result, "seconds_to_complete": round(elapsed / 1000, 1)}),
         ("reasons", {"shap_by_answer": ranked, "shown": reasons, "against": against, "what_if": what_if}),
@@ -693,7 +786,8 @@ def submit(token):
             "threshold": result["threshold"], "model_kind": result["model_kind"],
             "model_version": result["model_version"], "reasons": reasons, "against": against,
             "shap": [{**r, "label": factor_labels.get(r["factor"], r["factor"])} for r in ranked],
-            "what_if": what_if, "next_steps": next_steps[result["decision"]] + (
+            "what_if": what_if, "questions_answered": sum(1 for k in order if k in state["a"]),
+            "next_steps": next_steps[result["decision"]] + (
                 [over_policy_step] if state["a"].get("age", 0) > 60 else []), "disclaimer": disclaimer,
             "timing": {"decision_ms": round(decision_ms, 1), "shap_ms": round(shap_ms, 1),
                        "what_if_ms": round(what_if_ms, 1), "log_ms": round(log_ms, 1),
@@ -739,8 +833,10 @@ def summary(token):
         return None
     scorer, application, result = _facts(state)
     ranked = scorer.explain(application)
-    reasons, _ = _reasons(ranked, result["decision"], application["LTV"])
-    what_if = scorer.what_if_down_payment(application, state["a"]["on_road_price"]) if result["decision"] == "declined" else None
+    reasons, _ = _reasons(ranked, result["decision"], application.get("LTV", 0))
+    what_if = None
+    if result["decision"] == "declined" and "Loan_Amount" in application:
+        what_if = scorer.what_if_down_payment(application, state["a"]["on_road_price"])
     fallback = plain_summary(result["decision"], what_if)
     decision_word = "approved" if result["decision"] == "approved" else "not approved"
     facts = {"decision": decision_word, "main_factors": [r["text"] for r in reasons]}
@@ -772,13 +868,12 @@ def callback(token, phone):
 def simulate(token, down):
     """Re-score with another down payment. Nothing is saved, the result page slider uses this."""
     state = unseal(token)
-    if state is None or next_key(state) is not None:
+    if state is None or next_key(state) is not None or "on_road_price" not in state["a"]:
         return None
     a = dict(state["a"])
     clean, err = validate("down_payment", str(down), a)
     if err:
         return {"decision": state.get("out") or "declined", "probability": 0, "error": err}
-    a["down_payment"] = clean
     scorer = load_scorer_for_mode()
-    p = scorer.probability(to_application(a))
-    return {"decision": "declined" if p >= scorer.threshold else "approved", "probability": round(p, 5)}
+    p, cut = scorer.slider_probability(to_application(a), a["on_road_price"], clean)
+    return {"decision": "declined" if p >= cut else "approved", "probability": round(p, 5)}

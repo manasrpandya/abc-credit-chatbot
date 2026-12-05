@@ -7,6 +7,9 @@
   3. reply: the language model writes the next message from exactly what step 2 did, so it can't
      claim a save that didn't happen, and code decides what to ask next
 
+A short plain answer to the question just asked ("560002", "32", "no") skips the language model:
+the plain parser reads it and the scripted question follows, which saves 3 to 5 seconds a turn.
+
 The decision itself only ever comes from the scoring model. If the language model is down,
 chat.answer falls back to the scripted flow."""
 import json
@@ -271,7 +274,8 @@ def _next_ask(state):
     a = state["a"]
     key = chat.next_key(state)
     if key is None:
-        return "nothing is missing: say their details are on screen to check, and ask if they want their decision now"
+        return ("we have enough to decide: say their details are on screen to check, that they can add anything "
+                "else if they like, and ask if they want their decision now")
     hint = field_names[key]
     if key == "on_road_price" and a.get("vehicle") == "" and state.get("other_price"):
         est = state["other_price"]
@@ -290,11 +294,34 @@ def _next_ask(state):
 decision_words = re.compile(r"\b(approved|declined|rejected|sanctioned)\b", re.I)
 
 
+number_rx = re.compile(r"\d[\d,.]*")
+
+
+def plain_answer(state, text):
+    """The value if this message is nothing but a plain answer to the question just asked."""
+    key = chat.next_key(state)
+    words = text.split()
+    if key in (None, "vehicle") or not words or len(words) > 3 or "?" in text or len(number_rx.findall(text)) > 1:
+        return key, None
+    if key == "on_road_price" and not number_rx.search(text):
+        return key, None  # "yes" or "no" to the usual price needs the context
+    clean, err = chat.validate(key, text, state["a"])
+    if err or (key == "age" and clean > 60):
+        return key, None  # a rejection or the over 60 note reads better in the assistant's words
+    return key, clean
+
+
 def turn(state, text, events):
-    """One applicant message. Returns (reply text, decision result or None), or None if the
-    language model couldn't be reached, so the caller can fall back to the scripted flow."""
+    """One applicant message. Returns (reply text, decision result or None, whether the scripted
+    question should follow), or None if the language model couldn't be reached, so the caller can
+    fall back to the scripted flow."""
     if not nim.available() or state.get("turns", 0) >= max_turns:
         return None
+    key, value = plain_answer(state, text)
+    if value is not None:
+        chat._accept(state, key, text, "typed", text, events)
+        events.append(("fast_path", {"key": key}))
+        return " ".join(chat._after_answer(state, [key])), None, True
     state["turns"] = state.get("turns", 0) + 1
     started = time.perf_counter()
     history = _transcript(state)  # already ends with this message
@@ -319,10 +346,10 @@ def turn(state, text, events):
     if data.get("wants_decision"):
         if chat.next_key(state) is None and not state.get("ineligible"):
             events.append(("decision_requested", {"by": "applicant, read by the language model"}))
-            return "", chat.submit(chat.seal(state))
+            return "", chat.submit(chat.seal(state)), False
         notes["cannot_decide_yet"] = "some details are still missing"
     if state.get("ineligible"):
-        return "", None
+        return "", None, False
     if data.get("question"):
         notes["their_question"] = privacy.mask_for_llm(str(data["question"]))[:300]
     if data.get("unsure"):
@@ -346,5 +373,5 @@ def turn(state, text, events):
         reply = ""
     if not reply:
         # keep what step 2 found, and let the scripted question follow
-        return " ".join(list(notes["rejected"].values())[:1]), None
-    return reply[:700], None
+        return " ".join(list(notes["rejected"].values())[:1]), None, True
+    return reply[:700], None, False

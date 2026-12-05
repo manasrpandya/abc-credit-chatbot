@@ -147,11 +147,13 @@ def _rows(sql_pg, sql_lite, **params):
 
 def recent_sessions(limit=300):
     q = ("select session_id, min(at_ms) as started, max(at_ms) as last_seen, count(*) as events, "
-         "max(case when kind = 'decision' then body end) as decision "
+         "max(case when kind = 'decision' then body end) as decision, "
+         "max(case when kind = 'file_scored' then body end) as file "
          "from audit_events group by session_id order by last_seen desc limit ")
     rows = _rows(q + ":n", q + "?", n=limit)
     for r in rows:
         r["decision"] = json.loads(r["decision"]) if r["decision"] else None
+        r["file"] = json.loads(r["file"]) if r.get("file") else None
     return rows
 
 

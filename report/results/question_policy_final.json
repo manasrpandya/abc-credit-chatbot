@@ -1,0 +1,175 @@
+{
+ "rows": 21686,
+ "final_cut": 0.131,
+ "ask_all_8": {
+  "accuracy": 0.8832,
+  "precision": 0.1971,
+  "recall": 0.3974,
+  "f1": 0.2635,
+  "declined_share": 0.106,
+  "auc": 0.8033,
+  "same_as_with_education_and_residence": 0.988
+ },
+ "settings": [
+  {
+   "policy": "hosted policy, hosted cut-off for partial answers",
+   "max_risk": 0.01,
+   "seconds": 21.4,
+   "accuracy": 0.884,
+   "precision": 0.1989,
+   "recall": 0.3982,
+   "f1": 0.2653,
+   "declined_share": 0.1053,
+   "agreement_with_full": 0.9988,
+   "differ": 27,
+   "correct_lost": 5,
+   "correct_gained": 22,
+   "expected_disagreement": 0.0012,
+   "questions": {
+    "mean": 4.77,
+    "median": 4.0,
+    "max": 8
+   }
+  },
+  {
+   "policy": "hosted policy, final cut-off",
+   "max_risk": 0.002,
+   "seconds": 21.2,
+   "accuracy": 0.8841,
+   "precision": 0.1982,
+   "recall": 0.3956,
+   "f1": 0.2641,
+   "declined_share": 0.105,
+   "agreement_with_full": 0.999,
+   "differ": 22,
+   "correct_lost": 2,
+   "correct_gained": 20,
+   "expected_disagreement": 0.0003,
+   "questions": {
+    "mean": 4.91,
+    "median": 4.0,
+    "max": 8
+   }
+  },
+  {
+   "policy": "hosted policy, final cut-off",
+   "max_risk": 0.005,
+   "seconds": 20.3,
+   "accuracy": 0.8847,
+   "precision": 0.1991,
+   "recall": 0.3947,
+   "f1": 0.2647,
+   "declined_share": 0.1042,
+   "agreement_with_full": 0.9982,
+   "differ": 38,
+   "correct_lost": 3,
+   "correct_gained": 35,
+   "expected_disagreement": 0.0006,
+   "questions": {
+    "mean": 4.73,
+    "median": 4.0,
+    "max": 8
+   }
+  },
+  {
+   "policy": "hosted policy, final cut-off",
+   "max_risk": 0.01,
+   "seconds": 20.9,
+   "accuracy": 0.8853,
+   "precision": 0.1986,
+   "recall": 0.3895,
+   "f1": 0.263,
+   "declined_share": 0.1031,
+   "agreement_with_full": 0.997,
+   "differ": 64,
+   "correct_lost": 10,
+   "correct_gained": 54,
+   "expected_disagreement": 0.0011,
+   "questions": {
+    "mean": 4.55,
+    "median": 3.0,
+    "max": 8
+   }
+  },
+  {
+   "policy": "refitted on the final model",
+   "max_risk": 0.002,
+   "seconds": 19.9,
+   "accuracy": 0.8833,
+   "precision": 0.1969,
+   "recall": 0.3965,
+   "f1": 0.2632,
+   "declined_share": 0.1058,
+   "agreement_with_full": 0.9999,
+   "differ": 3,
+   "correct_lost": 1,
+   "correct_gained": 2,
+   "expected_disagreement": 0.0003,
+   "questions": {
+    "mean": 5.19,
+    "median": 4.0,
+    "max": 8
+   }
+  },
+  {
+   "policy": "refitted on the final model",
+   "max_risk": 0.005,
+   "seconds": 19.4,
+   "accuracy": 0.8837,
+   "precision": 0.1976,
+   "recall": 0.3965,
+   "f1": 0.2638,
+   "declined_share": 0.1055,
+   "agreement_with_full": 0.9995,
+   "differ": 11,
+   "correct_lost": 1,
+   "correct_gained": 10,
+   "expected_disagreement": 0.0005,
+   "questions": {
+    "mean": 5.01,
+    "median": 4.0,
+    "max": 8
+   }
+  },
+  {
+   "policy": "refitted on the final model",
+   "max_risk": 0.01,
+   "seconds": 19.0,
+   "accuracy": 0.8843,
+   "precision": 0.198,
+   "recall": 0.3939,
+   "f1": 0.2635,
+   "declined_share": 0.1046,
+   "agreement_with_full": 0.9986,
+   "differ": 30,
+   "correct_lost": 4,
+   "correct_gained": 26,
+   "expected_disagreement": 0.0015,
+   "questions": {
+    "mean": 4.79,
+    "median": 4.0,
+    "max": 8
+   }
+  },
+  {
+   "policy": "refitted on the final model",
+   "max_risk": 0.02,
+   "seconds": 18.5,
+   "accuracy": 0.8847,
+   "precision": 0.1975,
+   "recall": 0.3895,
+   "f1": 0.2621,
+   "declined_share": 0.1037,
+   "agreement_with_full": 0.9977,
+   "differ": 50,
+   "correct_lost": 9,
+   "correct_gained": 41,
+   "expected_disagreement": 0.0027,
+   "questions": {
+    "mean": 4.62,
+    "median": 3.0,
+    "max": 8
+   }
+  }
+ ]
+}

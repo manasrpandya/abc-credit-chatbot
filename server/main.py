@@ -1,13 +1,17 @@
 import os
 import sys
+import time
+import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.responses import Response
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
 
-from creditbot import audit, chat, nim
+from creditbot import audit, batch, chat, nim
 
 app = FastAPI(title="abc credit chatbot", docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -83,6 +87,31 @@ def simulate(s: Simulate):
 @app.post("/api/chat/callback")
 def callback(c: Callback):
     return _or_gone(chat.callback(c.state, c.phone))
+
+
+largest_file = 60 * 1024 * 1024
+
+
+@app.post("/api/score")
+async def score_file(request: Request, format: str = "json"):
+    """A csv in the training layout as the request body. Returns predictions and a summary, or
+    just the predictions csv with ?format=csv. Only counts and metrics go in the audit log."""
+    data = await request.body()
+    if not data:
+        raise HTTPException(400, "Send the csv as the request body.")
+    if len(data) > largest_file:
+        raise HTTPException(413, "That file is too large, the limit is 60 MB.")
+    started = time.perf_counter()
+    try:
+        text, summary = await run_in_threadpool(batch.score_file, chat.load_scorer_for_mode(), data)
+    except ValueError as err:
+        raise HTTPException(400, str(err))
+    summary["seconds"] = round(time.perf_counter() - started, 2)
+    audit.write_many("file-" + uuid.uuid4().hex[:11], [("file_scored", batch.log_summary(summary))])
+    if format == "csv":
+        return Response(text, media_type="text/csv",
+                        headers={"Content-Disposition": 'attachment; filename="predictions.csv"'})
+    return {"summary": summary, "csv": text}
 
 
 def _check_key(key):

@@ -5,11 +5,11 @@ Live site: https://abc-credit-loans.vercel.app
 ## 1. Summary
 
 The chatbot asks eight short questions and returns approve or decline with what influenced it. A trained LightGBM model makes the
-decision. A language model only helps with the conversation.
+decision on the hosted site, and a stack of LightGBM, CatBoost and a spline logistic regression makes it on localhost. A language model only helps with the conversation.
 
 | What the brief asks for | Our choice | Measured |
 |---|---|---|
-| Time to complete, X | 3 minutes | 8 questions, 7 for students and non-earners, most answered with one tap or a short number |
+| Time to complete, X | 3 minutes | 4.8 questions on average (8 at most), most answered with one tap or a short number |
 | Response after final input, Y | 1 second | 530 ms median, 731 ms at the 95th percentile, 1,016 ms worst, over 25 runs on the hosted site |
 | Fields asked | 8 answers fill 12 of the 15 input columns | Within noise of asking everything (0.785 vs 0.784 AUC) |
 | Expected AUC | | About 0.79 |
@@ -115,9 +115,46 @@ Five fold cross validation on the 80% development rows, with every label based s
 - **Monotonic constraints:** the model can't raise risk when the down payment rises. They cost nothing, and they keep the what-if slider believable.
 - **Tuning isn't where the gains are.** Every tree model we tried lands between 0.78 and 0.79 in cross validation. The likely limit is the missing inputs, such as credit bureau data, and not the algorithm.
 
-**Hosted vs localhost.** The blend gains about 0.001 AUC. That's real but small. It's offered through the release zip because CatBoost is too heavy for
-a serverless function: the package alone is 268 MB. The hosted app needs no compiled model library at all. LightGBM's trees are exported to JSON and walked in plain python, and a test
-checks that scores and SHAP values match LightGBM exactly. This also avoids the OpenMP dependency that LightGBM needs on a Mac.
+**Hosted vs localhost.** The hosted site runs the LightGBM above. LightGBM's trees are exported to JSON and walked in
+plain python, and a test checks that scores and SHAP values match LightGBM exactly. That keeps the serverless function
+small (CatBoost alone is 268 MB) and avoids the OpenMP dependency LightGBM needs on a Mac.
+
+### The localhost model
+
+For the release zip we searched further, always on the same development folds, with the locked rows only scored at
+the end. The search covered seeds, feature sets and settings for LightGBM, CatBoost and XGBoost, and a few neural
+networks. The neural networks never beat a plain spline logistic regression, which tells us the signal here is close
+to additive. What we kept:
+
+1. **Trees.** 5 LightGBM models on richer features: everything above, plus LTV against the pincode and against the
+   tier and product median, a rough monthly payment against income, counts per pincode and model, and decline rate
+   encodings for pincode prefixes of 2 to 6 digits (each shrunk toward the shorter prefix), make, variant and model,
+   and pairs such as pincode area by product or model by LTV band. The encodings for training rows come from other
+   folds inside the training rows, so no row sees its own label. Next to them, 5 CatBoost models that get the raw
+   categories, pincode prefixes included, and encode them themselves. Each set of 5 is averaged, then the two are
+   averaged on the logit scale.
+2. **Linear.** A logistic regression (C = 0.1) on cubic splines of age, loan, LTV, income, price, numeric pincode and
+   area counts, plus one-hot categories with rare levels pooled.
+3. **Stack.** A logistic regression on the two logits, fitted on out-of-fold predictions: 0.70 × trees + 0.33 × linear + 0.10.
+
+| Five fold cross validation | AUC | Avg. precision |
+|---|---:|---:|
+| LightGBM part | 0.7864 | 0.179 |
+| CatBoost part | 0.7840 | 0.178 |
+| Trees | 0.7869 | 0.181 |
+| Spline logistic | 0.7834 | 0.174 |
+| **Stack** | **0.7877** | **0.181** |
+
+So about 0.0025 AUC over the hosted model. It's small, as the earlier comparison suggested, and on the locked rows
+it's 0.804 against 0.800. Neither gender nor ID is an input. The cut-off is the one
+where F1 for declines peaks on the stack's out-of-fold predictions, 13.1%, since we don't know which metric the hidden
+set will be judged on (section 7 has the alternatives). Rounds for the tree models were fixed in the search and grow by
+15 to 25% when a model is fitted on more rows. The model runs on the laptop without LightGBM installed, because its
+trees are walked the same way as the hosted one's. `python -m pipeline.train_final` redoes all of it in about 35
+minutes and writes `report/results/final_model.json`.
+
+The chat never asks education or residence, so the stack sees those blank there. On the locked rows that costs
+0.0005 AUC, and 98.8% of decisions stay the same.
 
 ## 6. The cut-off
 
@@ -153,7 +190,9 @@ development table shows 8x has the best F1. AUC doesn't depend on the cut-off, b
 | Always approve | 0.500 | 0.053 | 94.7% | 0% | 0% | 0 |
 | **Hosted, 11.5% cut-off** | **0.7995** (0.788 to 0.812) | **0.199** | **87.6%** | **18.9%** | **41.1%** | **0.259** |
 | Hosted at 5x, 17.5% cut-off | same | same | 92.5% | 24.6% | 20.6% | 0.224 |
-| Localhost, 9.9% cut-off | 0.8014 (0.790 to 0.813) | 0.200 | 85.0% | 17.5% | 49.7% | 0.259 |
+| **Localhost stack, 13.1% cut-off (best F1)** | **0.8038** | **0.204** | **89.2%** | **20.7%** | **37.1%** | **0.266** |
+| Localhost stack, 10.3% cut-off (8x cost) | same | same | 85.5% | 17.9% | 49.5% | 0.263 |
+| Localhost stack, 58.4% cut-off (best accuracy) | same | same | 94.8% | 100% | 0.3% | 0.005 |
 
 ![Confusion matrix](figures/confusion_matrix.png)
 
@@ -207,12 +246,68 @@ Our first version let the language model call tools directly. With the smaller m
 - **Why a result came out that way.** SHAP values from the model, grouped by answer and shown as plain reasons, under a disclaimer saying these are patterns in past decisions, not the formal reason or a statement of cause.
 - **What-if slider.** Dragging the down payment re-scores with the same model, and applying with a new value creates a new logged decision.
 
+### Asking fewer questions
+
+The chat doesn't ask a fixed list of eight. After every answer it scores what it knows so far, and stops as soon as
+the remaining answers are very unlikely to change the decision. Run it with `python -m pipeline.partial`.
+
+- **Scoring with answers missing.** A second LightGBM is fitted on four extra copies of the training rows, each with a
+  random set of questions hidden (from none to all, hidden as a whole question, so the vehicle hides make, variant
+  and product too). A down payment is never known without its price, and a price can be known without the down
+  payment. Rate features come from other folds, split by the original row, so no copy sees its own label. When every
+  answer is known, the normal model is used, so full applications and the csv scores don't change. It stays
+  calibrated with answers missing: on the locked rows, the mean predicted chance tracks the real decline rate within
+  about half a point for every number of answers known, and AUC rises from 0.54 with one answer to 0.82 with all of them.
+- **How settled is the decision.** A small tree model, fitted on out-of-fold predictions, estimates the chance that
+  the decision on the answers so far differs from the decision with every answer. Its inputs are only the distance
+  from the cut-off and which answers are known, so it works with any scorer that gives a probability for a partial
+  application. It also gives that chance after each possible next question, and the chat asks whichever question
+  lowers it most per question asked. The price and down payment are also weighed as a pair, since neither says much
+  alone.
+- **When to stop.** Once that chance is under 1% and the age is known (anyone under 18 has to be stopped).
+  The applicant can still add any skipped answer from the review step.
+
+Replayed on the 21,686 locked rows, one answer per question, with the answers taken from each row:
+
+| Setting | Questions (mean, median, max) | Accuracy | Precision | Recall | F1 | Same as asking all |
+|---|---|---|---|---|---|---|
+| Ask everything | 8, 8, 8 | 87.6% | 18.9% | 41.1% | 0.259 | 100% |
+| Stop below 0.5% | 5.0, 4, 8 | 87.7% | 19.0% | 41.1% | 0.260 | 99.95% |
+| **Stop below 1% (used)** | **4.8, 4, 8** | **87.7%** | **19.0%** | **41.1%** | **0.259** | **99.93%** |
+| Stop below 2% | 4.5, 4, 8 | 87.7% | 18.8% | 40.5% | 0.257 | 99.83% |
+| Stop below 5% | 4.2, 3, 8 | 87.8% | 18.7% | 39.6% | 0.254 | 99.44% |
+| Fixed order, stop below 1% | 5.3 | 87.7% | 19.0% | 41.1% | 0.260 | 99.94% |
+
+At 1%, 15 of the 21,686 decisions differ from asking everything: one of them was right with every answer and
+wrong early, the other 14 the other way round. So stopping early costs nothing measurable here, and the average
+applicant answers 4.8 questions instead of 8. Choosing the question per applicant saves half a question over the
+same stopping rule with the usual order. Without the age rule the average would be 4.0. Full numbers are in
+`report/results/question_policy.json`.
+
+**With the localhost model.** There the stack makes the call once every answer is in, so we replayed the same rows
+with it (`python -m pipeline.partial --final`). The hosted rule still did well, 4.8 questions and 99.88% agreement,
+but it decided partial applications at the hosted cut-off of 11.5% and lost 5 correct decisions. So we fitted the
+stopping model again, with the stack's out-of-fold decisions as the target and 13.1% as the cut-off for every
+decision, and set it to stop below 0.5%:
+
+| Setting | Questions (mean, median) | Accuracy | F1 | Same as asking all | Right before, wrong now | Wrong before, right now |
+|---|---|---|---|---|---:|---:|
+| Ask all 8 | 8, 8 | 88.3% | 0.264 | 100% | | |
+| Hosted rule, stop below 1% | 4.8, 4 | 88.4% | 0.265 | 99.88% | 5 | 22 |
+| Refitted, stop below 0.2% | 5.2, 4 | 88.3% | 0.263 | 99.99% | 1 | 2 |
+| **Refitted, stop below 0.5% (used)** | **5.0, 4** | **88.4%** | **0.264** | **99.95%** | **1** | **10** |
+| Refitted, stop below 1% | 4.8, 4 | 88.4% | 0.264 | 99.86% | 4 | 26 |
+| Refitted, stop below 2% | 4.6, 3 | 88.5% | 0.262 | 99.77% | 9 | 41 |
+
+The first row has education and residence blank, as in the chat. Numbers are in `report/results/question_policy_final.json`.
+
 ## 10. Privacy and logging
 
 - **Pincode** is cut to three digits in logs, including when typed into a free-text message.
 - **PAN, Aadhaar, phone, email,** and names following "my name is" are removed before text is logged or sent to the language model. Plain names can't be spotted reliably, so we don't ask for one.
 - **Callback numbers** are stored masked, with a keyed hash so repeats can be linked. A real deployment would need a separate secure contact store.
 - **Log contents:** consent, each question, each answer with its source (button, typed or language model), rejected answers, language model calls, all feature values, probability, cut-off, decision, model version, timing, SHAP values and reasons.
+- **Scored files:** a file sent to the Score a file page or `/api/score` isn't stored. The log gets one entry with the row count, the share declined and the metrics, never a row, an ID or a pincode.
 - **Tamper evidence:** each row carries a hash of the previous one. A test confirms that an edit breaks the chain.
 - **Stored in** Postgres on the hosted site and sqlite on localhost. The audit page needs a key on the hosted site.
 - **Not masked:** age, income and vehicle, since the brief asks for every input and feature value to be logged. They aren't direct identifiers, but together they could narrow down a person, so access to the log has to stay restricted.
@@ -244,9 +339,18 @@ Scoring doesn't wait on the language model. When the applicant asks for the deci
 | Worded summary, after the decision | 1.4 s | 4.5 s |
 | Final input to decision | 528 ms | 680 ms |
 
-All 8 summaries we checked passed the guard. Tapped buttons skip the language model.
+All 8 summaries we checked passed the guard. Tapped buttons skip the language model, and so does a short typed
+answer that the plain parser reads by itself ("560002", "32", "no", "35k"), which saves both language model calls,
+3 to 5 seconds, on most turns after the first.
 
-**X = 3 minutes.** Eight questions at about 15 to 20 seconds each comes to around 2 to 3 minutes for a first-time user. An automated run takes under 15 seconds, so nearly all the time is the person reading and answering. We haven't timed real applicants. The log records completion time for each session, so this can be checked once people use it.
+On localhost, without network, the code for a turn takes about 4 ms (median, 6 ms at the 95th percentile), including
+scoring the answers so far and choosing the next question. A decision takes about 120 ms with the hosted model,
+nearly all of it the SHAP reasons. With the localhost stack the score itself takes about 125 ms, the SHAP reasons
+85 ms and the what-if search for a decline about 150 ms, so under 0.4 s in all. Scoring a 20,000 row csv with the stack
+takes about 10 seconds (2.5 with the hosted model). The what-if search for a declined application now scores
+all its down payment steps in one batch, and scoring a csv walks the trees with numpy, about 1.6 s for 5,000 rows.
+
+**X = 3 minutes.** About five questions on average (eight at most) at 15 to 20 seconds each comes to well under 2 minutes for most first-time users, and up to 3 for the hardest cases. An automated run takes under 15 seconds, so nearly all the time is the person reading and answering. We haven't timed real applicants. The log records completion time for each session, so this can be checked once people use it.
 
 ## 12. Limitations
 
@@ -256,4 +360,9 @@ All 8 summaries we checked passed the guard. Tapped buttons skip the language mo
 - The location gap in section 8 hasn't been resolved.
 - The test rows were looked at a second time when we changed the cut-off (section 6).
 - Ages above 60 are scored and flagged, pending clarity on the 18 to 60 policy.
+- On localhost the reasons shown come from the hosted LightGBM's SHAP values, not from the stack that made the
+  decision. The two make the same decision for about 96% of applicants, so the reasons there are a close guide rather
+than exact.
+- The stack isn't forced to be monotone in the down payment. The what-if slider evens that out around the applicant's
+  own answer, so a bigger down payment never looks worse, but the raw score can move up by a fraction of a point.
 - The brief gives no numeric benchmark, so we compared against the always-approve baseline and logistic regression.

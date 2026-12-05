@@ -36,3 +36,9 @@ def test_shap_matches(fitted):
     theirs = booster.predict(test[:40], pred_contrib=True)[:, :-1]
     ours = np.array([tr.contributions(trees, row, 8) for row in test[:40].tolist()])
     assert np.allclose(theirs, ours, atol=1e-7)
+
+
+def test_numpy_walker_matches(fitted):
+    booster, trees, test = fitted
+    theirs = booster.predict(test, raw_score=True)
+    assert np.allclose(theirs, tr.Forest(trees).raw_scores(test), atol=1e-9)

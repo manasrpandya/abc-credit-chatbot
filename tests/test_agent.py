@@ -13,6 +13,9 @@ pytestmark = pytest.mark.skipif(not model_there, reason="train the model first")
 
 @pytest.fixture(autouse=True)
 def fresh_log(tmp_path, monkeypatch):
+    # these walk the conversation itself, so they ask every question in the usual order.
+    # test_dynamic.py covers the question policy
+    monkeypatch.setenv("CREDITBOT_ASK_ALL", "1")
     monkeypatch.setenv("AUDIT_DB", str(tmp_path / "log.sqlite3"))
     monkeypatch.setattr(audit, "_ready", False)
     monkeypatch.setattr(nim, "available", lambda: True)

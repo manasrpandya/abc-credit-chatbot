@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Decision = { decision: string; probability: number; threshold?: number; seconds_to_complete?: number; model_version?: string };
-type Session = { session_id: string; started: number; events: number; decision: Decision | null };
+type FileRun = { rows: number; declined: number; declined_share: number; metrics?: { accuracy: number; f1: number; auc: number | null } };
+type Session = { session_id: string; started: number; events: number; decision: Decision | null; file: FileRun | null };
 type Event = { seq: number; at_ms: number; kind: string; body: Record<string, any> };
 
 const when = (ms: number) => new Date(ms).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
@@ -51,6 +52,12 @@ function story(events: Event[]) {
       lines.push({ t: e.at_ms, who: "note", text: f?.low ? `Looked up ${b.vehicle}: about ${rupees(f.low)} to ${rupees(f.high)} (${f.source}).` : `Looked up ${b.vehicle}: ${f?.is_two_wheeler === false ? "not a two-wheeler" : "nothing reliable found"}.` });
     } else if (e.kind === "llm_reply_blocked") {
       lines.push({ t: e.at_ms, who: "note", text: "A language model reply was blocked because it talked about the decision." });
+    } else if (e.kind === "enough_to_decide") {
+      lines.push({ t: e.at_ms, who: "note", text: `Enough to decide after ${b.answered} answers${b.risk != null ? `, ${pct(b.risk)} chance the rest would change it` : ""}.` });
+    } else if (e.kind === "answer_added") {
+      lines.push({ t: e.at_ms, who: "note", text: `Chose to add ${labels[b.key] || b.key}.` });
+    } else if (e.kind === "file_scored") {
+      lines.push({ t: e.at_ms, who: "note", text: `Scored a file of ${b.rows} rows, ${b.declined} predicted declined${b.metrics ? `, accuracy ${pct(b.metrics.accuracy)} and F1 ${b.metrics.f1} against its labels` : ""}.` });
     } else if (e.kind === "callback_requested") {
       lines.push({ t: e.at_ms, who: "note", text: "Asked for a callback." });
     }
@@ -84,7 +91,8 @@ function Detail({ id, events, intact, back }: { id: string; events: Event[]; int
           {dec.seconds_to_complete !== undefined && <div><dt>Time to finish</dt><dd>{Math.round(dec.seconds_to_complete)} s</dd></div>}
           <div><dt>Model</dt><dd>{dec.model_version || ""}</dd></div>
         </dl>
-      ) : <p>This application wasn't finished, so no decision was made.</p>}
+      ) : find("file_scored") ? <p>A file scored through the Score a file page or the api. Only the counts are kept.</p>
+        : <p>This application wasn't finished, so no decision was made.</p>}
 
       {app && (
         <>
@@ -93,7 +101,8 @@ function Detail({ id, events, intact, back }: { id: string; events: Event[]; int
             {Object.keys(labels).filter((k) => k in app.answers).map((k) => (
               <div key={k}><span>{labels[k]}</span><b>{shown(k, app.answers[k])}</b><em>{sources[k] || ""}</em></div>
             ))}
-            {app.derived && <div><span>Loan amount</span><b>{rupees(app.derived.loan_amount)}</b><em>{app.derived.ltv}% of the price</em></div>}
+            {app.derived?.loan_amount != null && <div><span>Loan amount</span><b>{rupees(app.derived.loan_amount)}</b><em>{app.derived.ltv}% of the price</em></div>}
+            {app.not_asked?.length > 0 && <div><span>Not asked</span><b>{app.not_asked.map((k: string) => labels[k] || k).join(", ")}</b><em>already settled without them</em></div>}
           </div>
         </>
       )}
@@ -167,7 +176,7 @@ export default function Audit() {
     }
   }
 
-  const finished = sessions?.filter((s) => s.decision) || [];
+  const finished = sessions?.filter((s) => s.decision || s.file) || [];
   const list = everything ? sessions || [] : finished;
 
   return (
@@ -200,8 +209,8 @@ export default function Audit() {
           {list.map((s) => (
             <button key={s.session_id} className="session-row" onClick={() => show(s.session_id)}>
               <span>{when(s.started)}</span>
-              <span className={s.decision ? (s.decision.decision === "approved" ? "good" : "bad") : "muted"}>{s.decision ? s.decision.decision : "Not finished"}</span>
-              <span>{s.decision ? pct(s.decision.probability) : ""}</span>
+              <span className={s.decision ? (s.decision.decision === "approved" ? "good" : "bad") : "muted"}>{s.decision ? s.decision.decision : s.file ? `File, ${s.file.rows.toLocaleString("en-IN")} rows` : "Not finished"}</span>
+              <span>{s.decision ? pct(s.decision.probability) : s.file ? `${pct(s.file.declined_share)} declined` : ""}</span>
               <span>{s.events}</span>
             </button>
           ))}
