@@ -8,3 +8,7 @@ tests
 local
 server/creditbot/model_local
 .env
+lab
+runs
+dist
+catboost_info
