@@ -170,15 +170,77 @@ def fig_dynamic():
     i_def = mr.index(0.06)
     ax1.scatter([mean_q[i_def]], [agree[i_def]], color=AMBER, s=110, zorder=6, edgecolor="black")
     ax1.annotate("Default (max_risk=0.06)\n5.41 mean Qs (median 5)\n99.4% agree | 77.8% Rej Recall",
-                 xy=(mean_q[i_def], agree[i_def]), xytext=(5.15, 98.0),
-                 arrowprops=dict(arrowstyle="->", color="black", lw=1.1),
+                 xy=(mean_q[i_def], agree[i_def]), xytext=(5.08, 97.45),
+                 arrowprops=dict(arrowstyle="->", color="black", lw=1.2),
                  fontsize=8.5, fontweight="bold",
-                 bbox=dict(boxstyle="round,pad=0.3", fc="#fffbeb", ec=AMBER, lw=0.9))
+                 bbox=dict(boxstyle="round,pad=0.32", fc="#fffbeb", ec=AMBER, lw=0.95))
 
-    ax1.legend([l1, l2], [l1.get_label(), l2.get_label()], loc="lower right", fontsize=8.8, frameon=True)
+    ax1.legend([l1, l2], [l1.get_label(), l2.get_label()], loc="lower right", fontsize=8.5, frameon=True)
     ax1.set_title("Asymmetric Dynamic Questioning: Questions vs Accuracy & Recall", fontweight="bold")
     fig.tight_layout()
     fig.savefig(OUT / "dynamic_tradeoff.png", bbox_inches="tight")
+    plt.close(fig)
+
+
+# ------------------------------------------------------------------ Fig 5: Clean Architecture Diagram
+def fig_architecture():
+    from matplotlib.patches import FancyBboxPatch
+
+    fig, ax = plt.subplots(figsize=(10.5, 4.5), dpi=240)
+    ax.set_xlim(0, 10.5)
+    ax.set_ylim(0, 4.5)
+    ax.axis("off")
+
+    def box(x, y, w, h, title, sub, fc, ec, title_c="white", sub_c="#e2e8f0", fs=9.5, sfs=7.8):
+        p = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.06,rounding_size=0.10",
+                           facecolor=fc, edgecolor=ec, linewidth=1.4, zorder=3)
+        ax.add_patch(p)
+        if sub:
+            ax.text(x + w / 2, y + h * 0.63, title, ha="center", va="center",
+                    fontsize=fs, fontweight="bold", color=title_c, zorder=4)
+            ax.text(x + w / 2, y + h * 0.28, sub, ha="center", va="center",
+                    fontsize=sfs, color=sub_c, zorder=4)
+        else:
+            ax.text(x + w / 2, y + h / 2, title, ha="center", va="center",
+                    fontsize=fs, fontweight="bold", color=title_c, zorder=4)
+
+    def arrow(x1, y1, x2, y2):
+        ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
+                    arrowprops=dict(arrowstyle="-|>,head_length=0.5,head_width=0.25",
+                                    color="#64748b", lw=1.3), zorder=2)
+
+    # Input box
+    box(0.15, 1.55, 2.05, 1.35, "Application Data\n+ 12 Public Tables", "287 Features\n(Pincode Joined)",
+        fc="#0f172a", ec="#0f172a", title_c="white", sub_c="#cbd5e1", fs=9.5, sfs=8.0)
+
+    # 6 diverse model components
+    models = [
+        ("XGBoost (5 seeds)", "hist, depth 5  |  w = 0.29", "#eff6ff", BLUE),
+        ("Focal-Loss LightGBM (5 seeds)", "custom gamma=2, alpha=0.65  |  w = 0.19", "#fffbeb", AMBER),
+        ("VIME-SupCon AE (3 seeds, GPU)", "masked AE + entity embs  |  w = 0.15", "#f0fdfa", TEAL),
+        ("LightGBM BCE (5 seeds)", "15 leaves, nested EB TE  |  w = 0.14", "#eff6ff", BLUE),
+        ("CatBoost (3 seeds)", "native ordered categoricals  |  w = 0.12", "#eff6ff", BLUE),
+        ("Spline Logistic GAM", "cubic B-splines + one-hot  |  w = 0.11", "#f8fafc", SLATE),
+    ]
+    ys = np.linspace(3.75, 0.20, 6)
+    mh = 0.54
+    for (title, sub, fc, ec), y in zip(models, ys):
+        box(2.85, y, 3.30, mh, title, sub, fc=fc, ec=ec, title_c="#0f172a", sub_c="#475569", fs=8.8, sfs=7.4)
+        arrow(2.26, 2.22, 2.79, y + mh / 2)
+        arrow(6.21, y + mh / 2, 6.79, 2.22)
+
+    # Stacker box
+    box(6.85, 1.55, 1.75, 1.35, "Non-Negative\nLogit Stacker", "sigmoid(sum w_i z_i)",
+        fc=TEAL, ec=TEAL, title_c="white", sub_c="#ccfbf1", fs=9.3, sfs=7.8)
+
+    # Decision box
+    box(9.05, 1.55, 1.32, 1.35, "Decision\np >= 0.0519", "75%+ Rej Recall\nDynamic Policy",
+        fc=AMBER, ec=AMBER, title_c="white", sub_c="#fef3c7", fs=9.2, sfs=7.6)
+
+    arrow(8.66, 2.22, 8.99, 2.22)
+
+    fig.tight_layout(pad=0.1)
+    fig.savefig(OUT / "architecture.png", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -187,4 +249,5 @@ if __name__ == "__main__":
     fig_roc_pr()
     fig_recall_pareto()
     fig_dynamic()
-    print("Generated 4 presentation figures in presentation/figures/", flush=True)
+    fig_architecture()
+    print("Generated 5 presentation figures in presentation/figures/", flush=True)

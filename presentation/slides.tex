@@ -8,8 +8,6 @@
 \usepackage{amsmath}
 \usepackage{xcolor}
 \usepackage{listings}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
 
 % Clean modern palette (100% standard Overleaf pdfLaTeX)
 \definecolor{Navy}{HTML}{0F172A}
@@ -93,7 +91,7 @@
       {\scriptsize\textcolor{SoftBg}{Dynamic Agreement}}
     \end{columns}
     \vspace{1.1cm}
-    {\small\textcolor{SoftBg}{Z6008 Mini Project \quad|\quad Local Web App \& Test CSV Scorer}}
+    {\small\textcolor{SoftBg}{Z6008 Mini Project \quad|\quad M. Pandya, S. Khan, A. Midha}}
   \end{center}
 \end{frame}
 }
@@ -116,17 +114,19 @@
 
     \column{0.44\textwidth}
     \begin{block}{Leak-Free Split (Profile Grouped)}
-      \small
-      \begin{tabular}{lr}
-        \toprule
-        Total labelled rows & 108,422 \\
-        Declined (positive) & 5,698 (5.26\%) \\
-        Dev (5-fold group CV) & 86,736 (80\%) \\
-        Locked unseen holdout & 21,686 (20\%) \\
-        Distinct pincodes & $\sim$14,000 \\
-        Dropped fields & \texttt{ID}, \texttt{Gender} \\
-        \bottomrule
-      \end{tabular}
+      \centering
+      \resizebox{\linewidth}{!}{%
+        \begin{tabular}{lr}
+          \toprule
+          Total labelled rows & 108,422 \\
+          Declined (positive) & 5,698 (5.26\%) \\
+          Dev (5-fold group CV) & 86,736 (80\%) \\
+          Locked unseen holdout & 21,686 (20\%) \\
+          Distinct pincodes & $\sim$14,000 \\
+          Dropped fields & \texttt{ID}, \texttt{Gender} \\
+          \bottomrule
+        \end{tabular}%
+      }
     \end{block}
   \end{columns}
 \end{frame}
@@ -170,20 +170,21 @@
 % ==============================================================================
 \begin{frame}{3. Public Indian Datasets Mapped by Pincode (190 Cols)}
   \begin{center}
-    \small
-    \begin{tabular}{llr}
-      \toprule
-      \textbf{Public Source} & \textbf{Signal Captured} & \textbf{Resolution} \\
-      \midrule
-      GHSL SMOD (Satellite) & Built-up / urban / centre shares (5/5 fold win) & 1 km grid \\
-      RBI BSR Deposits \& Credit & Per-capita banking, C-D ratio, 2-yr growth, shares & District \\
-      WorldPop \& VIIRS Nightlights & Population density \& 2014 to 2023 radiance growth & 1 km grid \\
-      Census 2011, NFHS-5, SECC & Household assets, literacy, health, rural income & District \\
-      VAHAN Registrations & 2W/moped shares \& TVS 2W market share & State / RTO \\
-      TVS (1,125) \& OSM (3,776) & Distance \& density of nearby motorcycle dealers & Pincode \\
-      State Tax Slabs, DBT, Elev. & Exact 2W road-tax brackets, transfers, terrain relief & State / Pin \\
-      \bottomrule
-    \end{tabular}
+    \resizebox{0.98\linewidth}{!}{%
+      \begin{tabular}{llr}
+        \toprule
+        \textbf{Public Source} & \textbf{Signal Captured} & \textbf{Resolution} \\
+        \midrule
+        GHSL SMOD (Satellite) & Built-up / urban / centre shares (5/5 fold win) & 1 km grid \\
+        RBI BSR Deposits \& Credit & Per-capita banking, C-D ratio, 2-yr growth, shares & District \\
+        WorldPop \& VIIRS Nightlights & Population density \& 2014 to 2023 radiance growth & 1 km grid \\
+        Census 2011, NFHS-5, SECC & Household assets, literacy, health, rural income & District \\
+        VAHAN Registrations & 2W/moped shares \& TVS 2W market share & State / RTO \\
+        TVS (1,125) \& OSM (3,776) & Distance \& density of nearby motorcycle dealers & Pincode \\
+        State Tax Slabs, DBT, Elev. & Exact 2W road-tax brackets, transfers, terrain relief & State / Pin \\
+        \bottomrule
+      \end{tabular}%
+    }
   \end{center}
   \vspace{0.4em}
   \centering
@@ -208,19 +209,22 @@
 
     \column{0.46\textwidth}
     \begin{block}{Standalone GPU Neural OOF AUC}
-      \small
-      \begin{tabular}{lcc}
-        \toprule
-        \textbf{Architecture} & \textbf{Dev AUC} & \textbf{App@75} \\
-        \midrule
-        SwapNoise DAE-MLP & 0.7838 & 67.4\% \\
-        Multi-Task Sup-AE & 0.7844 & 68.0\% \\
-        TabResNet (V3+AE) & 0.7846 & 67.6\% \\
-        SupCon-AE & 0.7853 & 67.8\% \\
-        VIME Masked AE & 0.7859 & 68.0\% \\
-        \textbf{VIME+SupCon+Emb} & \textbf{0.7881} & \textbf{68.2\%} \\
-        \bottomrule
-      \end{tabular}
+      \centering
+      \setlength{\tabcolsep}{4pt}
+      \resizebox{\linewidth}{!}{%
+        \begin{tabular}{lcc}
+          \toprule
+          \textbf{Architecture} & \textbf{Dev AUC} & \textbf{App@75} \\
+          \midrule
+          SwapNoise DAE-MLP & 0.7838 & 67.4\% \\
+          Multi-Task Sup-AE & 0.7844 & 68.0\% \\
+          TabResNet (V3+AE) & 0.7846 & 67.6\% \\
+          SupCon-AE & 0.7853 & 67.8\% \\
+          VIME Masked AE & 0.7859 & 68.0\% \\
+          \textbf{VIME+SupCon+Emb} & \textbf{0.7881} & \textbf{68.2\%} \\
+          \bottomrule
+        \end{tabular}%
+      }
     \end{block}
     \vspace{0.25em}
     {\footnotesize\textcolor{Teal}{\textbf{Beat 5-seed CatBoost (0.7879)} as a standalone PyTorch network.}}
@@ -232,36 +236,11 @@
 % ==============================================================================
 \begin{frame}{5. Final 6-Component Stacked Ensemble}
   \begin{center}
-    \resizebox{0.96\linewidth}{!}{%
-      \begin{tikzpicture}[
-        box/.style={draw=Blue!80, fill=SoftBg, rounded corners=3pt, minimum height=0.68cm, text width=3.6cm, align=center, font=\scriptsize\bfseries},
-        inp/.style={draw=Navy, fill=Navy, text=white, rounded corners=3pt, minimum height=0.85cm, text width=2.6cm, align=center, font=\scriptsize\bfseries},
-        out/.style={draw=Teal, fill=Teal, text=white, rounded corners=3pt, minimum height=0.9cm, text width=2.6cm, align=center, font=\scriptsize\bfseries},
-        arr/.style={-{Stealth[length=2mm]}, thick, color=Muted}
-      ]
-        \node[inp] (data) at (0,0) {Application\\+ 12 Public Tables\\(287 Features)};
-
-        \node[box] (m1) at (4.3, 1.85)  {XGBoost (5 seeds)\\\normalfont\tiny depth 5, hist \quad w = 0.29};
-        \node[box] (m2) at (4.3, 1.11)  {Focal-Loss LightGBM (5 seeds)\\\normalfont\tiny custom $\gamma=2, \alpha=0.65$ \quad w = 0.19};
-        \node[box] (m3) at (4.3, 0.37)  {VIME-SupCon AE (3 seeds)\\\normalfont\tiny masked AE + embeddings \quad w = 0.15};
-        \node[box] (m4) at (4.3, -0.37) {LightGBM BCE (5 seeds)\\\normalfont\tiny 15 leaves, nested TE \quad w = 0.14};
-        \node[box] (m5) at (4.3, -1.11) {CatBoost (3 seeds)\\\normalfont\tiny native ordered cats \quad w = 0.12};
-        \node[box] (m6) at (4.3, -1.85) {Spline Logistic GAM\\\normalfont\tiny cubic B-splines + OHE \quad w = 0.11};
-
-        \node[out] (stack) at (8.7, 0) {Non-Negative\\Logit Stacker\\($\sigma(\sum w_i z_i)$)};
-        \node[inp, fill=Amber, draw=Amber] (dec) at (12.0, 0) {Decision\\$p \ge 0.0519$\\($\ge 75\%$ Rej Recall)};
-
-        \foreach \m in {m1,m2,m3,m4,m5,m6} {
-          \draw[arr] (data.east) -- (\m.west);
-          \draw[arr] (\m.east) -- (stack.west);
-        }
-        \draw[arr] (stack.east) -- (dec.west);
-      \end{tikzpicture}%
-    }
+    \includegraphics[width=0.96\linewidth,height=0.68\textheight,keepaspectratio]{figures/architecture.png}
   \end{center}
-  \vspace{0.3em}
+  \vspace{0.2em}
   \centering
-  {\small True diversity: depthwise GBDT + Focal GBDT + ordered-cat GBDT + spline GAM + GPU contrastive autoencoder.}
+  {\small\textcolor{Muted}{True diversity: depthwise GBDT + Focal GBDT + ordered-cat GBDT + spline GAM + GPU contrastive autoencoder.}}
 \end{frame}
 
 % ==============================================================================
@@ -300,22 +279,24 @@
 % ==============================================================================
 \begin{frame}{8. Rejected-Class Recall Frontier (Unseen Holdout)}
   \begin{columns}[c]
-    \column{0.55\textwidth}
+    \column{0.52\textwidth}
     \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figures/recall_pareto.png}
 
-    \column{0.43\textwidth}
-    \small
-    \begin{tabular}{rrrrr}
-      \toprule
-      \textbf{Rej Rec} & \textbf{Cut} & \textbf{Prec} & \textbf{App Rec} & \textbf{BalAcc} \\
-      \midrule
-      60.0\% & 0.0878 & 16.3\% & 82.9\% & 71.5\% \\
-      70.0\% & 0.0684 & 13.9\% & 75.9\% & 73.0\% \\
-      \textbf{75.0\%} & \textbf{0.0589} & \textbf{12.8\%} & \textbf{71.7\%} & \textbf{73.3\%} \\
-      \textbf{78.0\%*} & \textbf{0.0519} & \textbf{12.0\%} & \textbf{68.3\%} & \textbf{73.1\%} \\
-      80.0\% & 0.0491 & 11.7\% & 66.4\% & 73.2\% \\
-      \bottomrule
-    \end{tabular}
+    \column{0.45\textwidth}
+    \setlength{\tabcolsep}{4pt}
+    \resizebox{\linewidth}{!}{%
+      \begin{tabular}{rrrrr}
+        \toprule
+        \textbf{Rej Rec} & \textbf{Cut} & \textbf{Prec} & \textbf{App Rec} & \textbf{BalAcc} \\
+        \midrule
+        60.0\% & 0.0878 & 16.3\% & 82.9\% & 71.5\% \\
+        70.0\% & 0.0684 & 13.9\% & 75.9\% & 73.0\% \\
+        \textbf{75.0\%} & \textbf{0.0589} & \textbf{12.8\%} & \textbf{71.7\%} & \textbf{73.3\%} \\
+        \textbf{78.0\%*} & \textbf{0.0519} & \textbf{12.0\%} & \textbf{68.3\%} & \textbf{73.1\%} \\
+        80.0\% & 0.0491 & 11.7\% & 66.4\% & 73.2\% \\
+        \bottomrule
+      \end{tabular}%
+    }
     \vspace{0.5em}
     \begin{itemize}\footnotesize
       \item *Default cut (\texttt{0.0519}) picked on dev for 75\% recall gives \textbf{78.0\%} on unseen holdout.
@@ -363,21 +344,23 @@
 % ==============================================================================
 \begin{frame}{10. Dynamic Questioning Results (Unseen Holdout)}
   \begin{columns}[c]
-    \column{0.58\textwidth}
+    \column{0.54\textwidth}
     \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figures/dynamic_tradeoff.png}
 
-    \column{0.40\textwidth}
-    \small
-    \begin{tabular}{rrrrr}
-      \toprule
-      \textbf{Risk} & \textbf{MeanQ} & \textbf{$\le$5Q} & \textbf{Agree} & \textbf{RejRec} \\
-      \midrule
-      0.04 & 5.74 & 48\% & 99.7\% & 78.0\% \\
-      \textbf{0.06*} & \textbf{5.41} & \textbf{56\%} & \textbf{99.4\%} & \textbf{77.8\%} \\
-      0.08 & 5.23 & 60\% & 99.1\% & 77.9\% \\
-      0.12 & 4.96 & 66\% & 98.4\% & 78.5\% \\
-      \bottomrule
-    \end{tabular}
+    \column{0.43\textwidth}
+    \setlength{\tabcolsep}{4pt}
+    \resizebox{\linewidth}{!}{%
+      \begin{tabular}{rrrrr}
+        \toprule
+        \textbf{Risk} & \textbf{MeanQ} & \textbf{$\le$5Q} & \textbf{Agree} & \textbf{RejRec} \\
+        \midrule
+        0.04 & 5.74 & 48\% & 99.7\% & 78.0\% \\
+        \textbf{0.06*} & \textbf{5.41} & \textbf{56\%} & \textbf{99.4\%} & \textbf{77.8\%} \\
+        0.08 & 5.23 & 60\% & 99.1\% & 77.9\% \\
+        0.12 & 4.96 & 66\% & 98.4\% & 78.5\% \\
+        \bottomrule
+      \end{tabular}%
+    }
     \vspace{0.5em}
     \begin{itemize}\footnotesize
       \item *Default (\texttt{0.06}): \textbf{99.41\% agreement} with asking all 8 Qs (median 5 Qs).
@@ -424,7 +407,7 @@
 % ==============================================================================
 \begin{frame}[fragile]{12. Quick Setup \& Evaluation Keys (\texttt{.env})}
   \small
-  \textbf{1. Run Locally}: download \texttt{abc-credit-local.zip} from GitHub Releases $\to$ \texttt{pip install -r requirements-local.txt} $\to$ paste keys below into \texttt{.env} $\to$ \texttt{python run\_local.py} (or \texttt{python -m pipeline.predict test.csv out.csv}).
+  \textbf{Run Locally}: download \texttt{abc-credit-local.zip} from GitHub Releases $\to$ \texttt{pip install -r requirements-local.txt} $\to$ paste keys below into \texttt{.env} $\to$ \texttt{python run\_local.py} (or \texttt{python -m pipeline.predict test.csv out.csv}).
   \vspace{0.5em}
 
   \begin{block}{Paste into \texttt{.env} in the Project Root}
@@ -440,6 +423,7 @@ AUDIT_KEY=<PROVIDED_IN_LOCAL_OVERLEAF_ZIP>
   \end{block}
 
   \vspace{0.3em}
+  \raggedright
   {\footnotesize\textcolor{Muted}{\textbf{Note}: \texttt{NVIDIA\_NIM\_KEY\_*} enables free-text/Hinglish chat (guided buttons work even without keys). \texttt{AUDIT\_KEY} unlocks \texttt{/audit}. Optional \texttt{pip install torch} enables the PyTorch VIME-SupCon autoencoder inside the stack.}}
 \end{frame}
 
