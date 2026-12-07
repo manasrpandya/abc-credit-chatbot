@@ -79,11 +79,11 @@
       {\Large\bfseries\textcolor{Amber}{0.2074}}\\[-0.1em]
       {\scriptsize\textcolor{SoftBg}{Unseen PR-AUC (4x base)}}
       \column{0.24\textwidth}\centering
-      {\Large\bfseries\textcolor{Amber}{78.5\%}}\\[-0.1em]
+      {\Large\bfseries\textcolor{Amber}{77.8\%}}\\[-0.1em]
       {\scriptsize\textcolor{SoftBg}{Rejected Recall (Dynamic)}}
       \column{0.24\textwidth}\centering
-      {\Large\bfseries\textcolor{Amber}{4.96 Qs}}\\[-0.1em]
-      {\scriptsize\textcolor{SoftBg}{Mean Questions (Med 4)}}
+      {\Large\bfseries\textcolor{Amber}{99.4\%}}\\[-0.1em]
+      {\scriptsize\textcolor{SoftBg}{Agreement (Med 5 Qs)}}
     \end{columns}
     \vspace{1.1cm}
     {\small\textcolor{SoftBg}{Z6008 Mini Project \quad|\quad Local Web App \& Batch CSV Scorer}}
@@ -332,16 +332,16 @@
       \textbf{Risk} & \textbf{Mean Q} & \textbf{$\le$5Q} & \textbf{Agree} & \textbf{Rej Rec} \\
       \midrule
       0.04 & 5.74 & 48.2\% & 99.7\% & 78.0\% \\
+      \textbf{0.06*} & \textbf{5.41} & \textbf{56.2\%} & \textbf{99.4\%} & \textbf{77.8\%} \\
       0.08 & 5.23 & 60.3\% & 99.1\% & 77.9\% \\
-      \textbf{0.12*} & \textbf{4.96} & \textbf{66.0\%} & \textbf{98.4\%} & \textbf{78.5\%} \\
-      0.15 & 4.75 & 70.0\% & 97.8\% & 78.4\% \\
+      0.12 & 4.96 & 66.0\% & 98.4\% & 78.5\% \\
       \bottomrule
     \end{tabular}
     \vspace{0.4em}
     \begin{itemize}
-      \item \textbf{Mean 4.96 questions} (median \textbf{4.0}), with \textbf{66\%} of applicants finishing in $\le 5$ questions.
-      \item \textbf{98.43\% agreement} with asking all 8 questions.
-      \item \textbf{78.51\% rejected-class recall} on unseen holdout.
+      \item *Default (\texttt{0.06}) prioritizes accuracy: \textbf{99.41\% agreement} with all 8 Qs (\textbf{5.41} mean, median \textbf{5.0}).
+      \item Clear approvals finish in \textbf{3 Qs}; borderline/risky cases dynamically ask \textbf{5 to 8 Qs}.
+      \item \textbf{77.81\% rejected-class recall} on unseen holdout.
     \end{itemize}
   \end{columns}
 \end{frame}
@@ -373,7 +373,7 @@
         \item 12 un-residualized Indian public datasets mapped by pincode.
         \item GPU VIME + SupCon + Entity-Embedding Autoencoder (\textbf{0.7881} standalone AUC).
         \item Custom Focal-Loss LightGBM + 6-component logit stack (\textbf{0.8049} holdout AUC, \textbf{0.2074} PR-AUC).
-        \item Asymmetric dynamic policy (\textbf{4.96} mean Qs, \textbf{78.5\%} rejected recall).
+        \item Asymmetric dynamic policy (\textbf{99.4\%} agreement, 3 Qs on clear cases, 5 to 8 Qs on borderline cases, \textbf{77.8\%} rejected recall).
       \end{enumerate}
     \end{itemize}
   \end{columns}

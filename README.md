@@ -44,7 +44,7 @@ evaluated on 108,422 labelled applications (5.26% declined), split by applicant 
 - **validation (5-fold dev oof)**: `0.79186` roc-auc, `0.18525` pr-auc, `0.17637` logloss
 - **unseen holdout (21,686 rows)**: `0.80491` roc-auc, `0.20736` pr-auc, `0.17330` logloss
 - **rejected-class recall (default cut `0.0519`)**: `77.98%` recall on unseen holdout (`75.0%` recall gives `71.68%` approved recall and `73.34%` balanced accuracy)
-- **dynamic questioning (unseen holdout)**: `4.96` mean questions (median `4.0`, `66%` finish in 5 or fewer questions), `98.43%` agreement with asking all 8 questions, and `78.51%` rejected-class recall
+- **dynamic questioning (unseen holdout, accuracy-first `max_risk=0.06`)**: `99.41%` agreement with asking all 8 questions, `5.41` mean / `5.0` median questions (3 questions on clear approvals, 5 to 8 on borderline/risky profiles), and `77.81%` rejected-class recall
 
 full tables, model breakdown, public datasets, and autoencoder experiments are in [RESULTS.md](RESULTS.md).
 

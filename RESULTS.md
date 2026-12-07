@@ -81,9 +81,9 @@ lightgbm flip-risk policy trained with a 3x asymmetric penalty on stopping early
 | `max_risk` | mean questions | median | <= 5 questions | agreement w/ all 8 | unseen rejected recall | approved recall |
 |---:|---:|---:|---:|---:|---:|---:|
 | 0.040 | 5.74 | 6.0 | 48.2% | 99.73% | 77.98% | 68.23% |
+| **0.060 (default)** | **5.41** | **5.0** | **56.2%** | **99.41%** | **77.81%** | **68.09%** |
 | 0.080 | 5.23 | 4.0 | 60.3% | 99.06% | 77.89% | 67.86% |
-| **0.120 (default)** | **4.96** | **4.0** | **66.0%** | **98.43%** | **78.51%** | **67.42%** |
-| 0.150 | 4.75 | 4.0 | 70.0% | 97.75% | 78.42% | 67.13% |
+| 0.120 (shorter) | 4.96 | 4.0 | 66.0% | 98.43% | 78.51% | 67.42% |
 
 ## 6. reproducing training
 

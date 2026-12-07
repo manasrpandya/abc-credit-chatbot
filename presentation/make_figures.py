@@ -166,11 +166,11 @@ def fig_dynamic():
     ax2.tick_params(axis="y", labelcolor=RED)
     ax2.set_ylim(76.5, 79.5)
 
-    # Highlight chosen default max_risk=0.12
-    i_def = mr.index(0.12)
+    # Highlight chosen default max_risk=0.06
+    i_def = mr.index(0.06)
     ax1.scatter([mean_q[i_def]], [agree[i_def]], color=AMBER, s=110, zorder=6, edgecolor="black")
-    ax1.annotate("Default (max_risk=0.12)\n4.96 mean Qs (median 4)\n98.4% agree | 78.5% Rej Recall",
-                 xy=(mean_q[i_def], agree[i_def]), xytext=(5.25, 98.0),
+    ax1.annotate("Default (max_risk=0.06)\n5.41 mean Qs (median 5)\n99.4% agree | 77.8% Rej Recall",
+                 xy=(mean_q[i_def], agree[i_def]), xytext=(5.15, 98.0),
                  arrowprops=dict(arrowstyle="->", color="black", lw=1.1),
                  fontsize=8.5, fontweight="bold",
                  bbox=dict(boxstyle="round,pad=0.3", fc="#fffbeb", ec=AMBER, lw=0.9))
