@@ -40,11 +40,11 @@ def main():
         try:
             import catboost  # noqa: F401
             import scipy  # noqa: F401
-            from creditbot import final_model
-            if final_model.available():
+            from creditbot import final_model, v3_model
+            if v3_model.available() or final_model.available():
                 os.environ["CREDITBOT_MODEL"] = "local"
             else:
-                print("server/creditbot/model_local is missing, so using the lighter hosted model.")
+                print("server/creditbot/model_v3 is missing, so using the lighter hosted model.")
         except ImportError as err:
             print(f"{err.name} isn't installed, so using the lighter hosted model.")
     if os.environ.get("CREDITBOT_MODEL") != "local":
