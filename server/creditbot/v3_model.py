@@ -36,7 +36,7 @@ def sigmoid(z):
 
 
 class V3Model:
-    kind = "V3 XGBoost + LightGBM + CatBoost + Spline-LR + Supervised Autoencoder"
+    kind = "V4.1 XGBoost + Focal-LightGBM + LightGBM + CatBoost + Spline-LR + VIME-SupCon Autoencoder"
 
     def __init__(self, folder=default_folder):
         import lightgbm as lgb
@@ -48,6 +48,7 @@ class V3Model:
         self.meta = json.loads((self.folder / "meta.json").read_text(encoding="utf-8"))
         self.threshold = float(self.meta["threshold"])
         self.version = self.meta["version"]
+        self.kind = self.meta.get("kind", self.kind)
         self.weights = self.meta["weights"]
         self.fv3 = fv3
 
@@ -62,6 +63,8 @@ class V3Model:
             self.lr_bundle = pickle.load(f)
 
         self.lgbs = [lgb.Booster(model_file=str(self.folder / f"lgb_{s}.txt")) for s in range(self.meta["n_lgb"])]
+        self.flgbs = [lgb.Booster(model_file=str(self.folder / f"flgb_{s}.txt"))
+                      for s in range(self.meta.get("n_flgb", 0)) if (self.folder / f"flgb_{s}.txt").exists()]
         self.xgbs = []
         for s in range(self.meta["n_xgb"]):
             b = xgb.Booster()
@@ -73,10 +76,68 @@ class V3Model:
             m.load_model(str(self.folder / f"cat_{s}.cbm"))
             self.cats.append(m)
 
-        # Optional PyTorch Supervised Autoencoder
+        # Optional PyTorch VIME + SupCon + Entity-Emb Hybrid Autoencoder (v4.1)
+        self.vime_enc = None
+        self.vime_cls = []
+        self.vime_prep = None
+        if (self.folder / "vime_prep.pkl").exists() and (self.folder / "vime_enc.pt").exists():
+            try:
+                import torch
+                import torch.nn as nn
+                import torch.nn.functional as F
+
+                class VIMEEncoder(nn.Module):
+                    def __init__(self, d_in, d_h1=512, d_h2=256):
+                        super().__init__()
+                        self.net = nn.Sequential(
+                            nn.Linear(d_in, d_h1), nn.LayerNorm(d_h1), nn.SiLU(), nn.Dropout(0.15),
+                            nn.Linear(d_h1, d_h2), nn.LayerNorm(d_h2), nn.SiLU(),
+                        )
+                        self.mask_head = nn.Linear(d_h2, d_in)
+                        self.recon_head = nn.Linear(d_h2, d_in)
+
+                    def forward(self, x):
+                        z = self.net(x)
+                        return z, self.mask_head(z), self.recon_head(z)
+
+                class HybridClassifier(nn.Module):
+                    def __init__(self, d_in, d_lat, cat_dims):
+                        super().__init__()
+                        self.embs = nn.ModuleList([nn.Embedding(n_c, min(12, max(4, (n_c + 1) // 3))) for n_c in cat_dims])
+                        d_cat = sum(e.embedding_dim for e in self.embs)
+                        d_tot = d_in + d_lat + d_cat
+                        self.stem = nn.Sequential(nn.Dropout(0.25), nn.Linear(d_tot, 256), nn.LayerNorm(256), nn.SiLU(), nn.Dropout(0.35))
+                        self.res = nn.Sequential(nn.Linear(256, 256), nn.LayerNorm(256), nn.SiLU(), nn.Dropout(0.30), nn.Linear(256, 256))
+                        self.proj = nn.Sequential(nn.Linear(256, 64), nn.SiLU(), nn.Linear(64, 32))
+                        self.head = nn.Sequential(nn.LayerNorm(256), nn.Linear(256, 64), nn.SiLU(), nn.Dropout(0.2), nn.Linear(64, 1))
+
+                    def forward(self, x, z, c):
+                        ce = [emb(c[:, i]) for i, emb in enumerate(self.embs)]
+                        h = self.stem(torch.cat([x, z] + ce, dim=1))
+                        h = h + 0.5 * self.res(h)
+                        return self.head(h).squeeze(-1), F.normalize(self.proj(h), dim=1)
+
+                with open(self.folder / "vime_prep.pkl", "rb") as f:
+                    self.vime_prep = pickle.load(f)
+                enc = VIMEEncoder(self.vime_prep["d_in"], d_h1=512, d_h2=256)
+                enc.load_state_dict(torch.load(self.folder / "vime_enc.pt", map_location="cpu", weights_only=True))
+                enc.eval()
+                self.vime_enc = enc
+                for s in range(self.meta.get("n_vime", 3)):
+                    pt = self.folder / f"vime_cls_{s}.pt"
+                    if pt.exists():
+                        cm = HybridClassifier(self.vime_prep["d_in"], 256, self.vime_prep["dims"])
+                        cm.load_state_dict(torch.load(pt, map_location="cpu", weights_only=True))
+                        cm.eval()
+                        self.vime_cls.append(cm)
+            except Exception:
+                self.vime_enc = None
+                self.vime_cls = []
+
+        # Fallback PyTorch Supervised Autoencoder (v4.0)
         self.sup_aes = []
         self.ae_prep = None
-        if (self.folder / "ae_prep.pkl").exists() and (self.folder / "sup_ae_0.pt").exists():
+        if not self.vime_cls and (self.folder / "ae_prep.pkl").exists() and (self.folder / "sup_ae_0.pt").exists():
             try:
                 import torch
                 import torch.nn as nn
@@ -134,6 +195,7 @@ class V3Model:
         X_tree = X_tree[self.meta["tree_columns"]]
 
         p_lgb = np.mean([m.predict(X_tree) for m in self.lgbs], axis=0)
+        p_flgb = np.mean([sigmoid(m.predict(X_tree)) for m in self.flgbs], axis=0) if self.flgbs else None
         dmat = xgb.DMatrix(X_tree)
         p_xgb = np.mean([m.predict(dmat) for m in self.xgbs], axis=0)
 
@@ -161,7 +223,25 @@ class V3Model:
 
         w = dict(self.weights)
         p_ae = None
-        if self.sup_aes and self.ae_prep is not None:
+        p_vime = None
+        if self.vime_enc is not None and self.vime_cls and self.vime_prep is not None:
+            import torch
+            vp = self.vime_prep
+            X = X_tree.to_numpy(dtype=np.float32, copy=True)
+            X[~np.isfinite(X)] = np.nan
+            m = np.isnan(X)
+            X[m] = np.take(vp["med"], np.where(m)[1])
+            Z = np.clip(vp["qt"].transform(X[:, vp["keep"]]), -5.0, 5.0).astype(np.float32)
+            c_arr = [t[c].fillna("").astype(str).map(vp["vocabs"][c]).fillna(0).astype(np.int64).to_numpy()
+                     for c in vp["cat_cols"]]
+            C = np.column_stack(c_arr)
+            with torch.no_grad():
+                xt = torch.tensor(Z)
+                ct = torch.tensor(C)
+                zt, _, _ = self.vime_enc(xt)
+                preds = [torch.sigmoid(cm(xt, zt, ct)[0]).numpy() for cm in self.vime_cls]
+                p_vime = np.mean(preds, axis=0)
+        elif self.sup_aes and self.ae_prep is not None:
             import torch
             X = X_tree.to_numpy(dtype=np.float32, copy=True)
             X[~np.isfinite(X)] = np.nan
@@ -174,14 +254,15 @@ class V3Model:
                     _, _, ym, _ = ae(torch.tensor(Z))
                     preds.append(torch.sigmoid(ym).numpy())
                 p_ae = np.mean(preds, axis=0)
-        else:
-            w["sup_ae"] = 0.0
 
-        w_sum = sum(w.values())
-        z = (w["xgb"] * logit(p_xgb) + w["lgb"] * logit(p_lgb) +
-             w["cat"] * logit(p_cat) + w["spline_lr"] * logit(p_lr) +
-             (w["sup_ae"] * logit(p_ae) if p_ae is not None else 0.0)) / w_sum
-        return {"xgb": p_xgb, "lgb": p_lgb, "cat": p_cat, "spline_lr": p_lr, "sup_ae": p_ae, "p": sigmoid(z)}
+        parts_map = {
+            "xgb": p_xgb, "lgb": p_lgb, "flgb": p_flgb, "cat": p_cat,
+            "spline_lr": p_lr, "vime_ae": p_vime, "sup_ae": p_ae,
+        }
+        w_used = {k: v for k, v in w.items() if parts_map.get(k) is not None and v > 0}
+        w_sum = sum(w_used.values())
+        z = sum(v * logit(parts_map[k]) for k, v in w_used.items()) / w_sum
+        return {**parts_map, "p": sigmoid(z)}
 
     def batch_probability(self, rows):
         return self.parts(rows)["p"]

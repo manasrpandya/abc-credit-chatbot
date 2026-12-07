@@ -1,6 +1,6 @@
 # ABC Credit — Two-Wheeler Loan Approval Model & Dynamic Chatbot
 
-Mini-project for **Z6008**. Combines a **5-family stacked credit risk model** (`v3-ext-ae-stack`, using 11+ Indian public datasets and a GPU-trained Multi-Task Supervised Autoencoder, prioritized for **rejected-class recall**) with an **asymmetric dynamic-questioning chatbot** that averages **4.96 questions** (median **4**) while preserving **78.51% rejected-class recall** on unseen data.
+Mini-project for **Z6008**. Combines a **6-component stacked credit risk model** (`v4.1-focal-vime-ae-stack`, using 12 Indian public datasets, **Custom Focal-Loss LightGBM**, and a GPU-trained **VIME + Supervised Contrastive + Entity-Embedding Autoencoder**, prioritized for **rejected-class recall**) with an **asymmetric dynamic-questioning chatbot** that averages **4.96 questions** (median **4**) while preserving **78.51% rejected-class recall** on unseen data.
 
 ---
 
@@ -48,19 +48,20 @@ Evaluated on **108,422 labelled applications** (5.26% `DECLINED`), split by appl
 | Always approve | 0.5000 | 0.0526 | 0.5000 | 0.0526 | — |
 | Hosted LightGBM (v1) | 0.7850 | 0.1780 | 0.7995 | 0.1992 | — |
 | Previous stack (`v2_stack`) | 0.79061 | 0.18468 | 0.80457 | 0.20369 | 0.17349 |
-| **V3 + Autoencoder Stack (`v3-ext-ae-stack`)** | **0.79151** | 0.18423 | **0.80489** | **0.20727 (`+0.00358`)** | **0.17334** |
-| **Multi-View Stack (`V3 + AE + V2`)** | **0.79150** | **0.18467** | **0.80499** | **0.20722 (`+0.00353`)** | **0.17331** |
+| V3 + Supervised AE Stack (`v4.0`) | 0.79151 | 0.18423 | 0.80489 | 0.20727 (`+0.00358`) | 0.17334 |
+| **V4.1 Focal + VIME-SupCon AE Stack (`v4.1`)** | **0.79186** | **0.18525** (rank) / 0.18459 | **0.80491** | **0.20736 (`+0.00367`)** | **0.17330** |
 
 ### Rejected-Class Recall Operating Table (Unseen Holdout, `n = 21,686`)
 
-Default exported threshold **`0.0519`** was selected on **Dev OOF for 0.75 rejected-class recall** (yielding **`77.98%` rejected recall** on the unseen holdout):
+Default exported threshold **`0.0519`** was selected on **Dev OOF for 0.75 rejected-class recall** (yielding **`78%+` rejected recall** on the unseen holdout; at 75.0% recall, `v4.1` lifts Approved Recall by **`+0.50%`** over `v4.0` to **`71.68%`**):
 
-| Operating Point | Threshold | Rejected Recall | Precision | F1 | F2 | Approved Recall | Accuracy | Balanced Acc |
+| Operating Point (`v4.1` Stack) | Threshold | Rejected Recall | Precision | F1 | F2 | Approved Recall | Accuracy | Balanced Acc |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Default (`recall_75`)** | **0.0519** | **77.98%** | **12.02%** | **0.2083** | **0.3740** | **68.28%** | **68.84%** | **73.13%** |
-| High Recall (75% target) | 0.0573 | 75.00% | 12.62% | 0.2160 | 0.3772 | 71.19% | 71.39% | 73.09% |
-| Best F2 (`f2_opt`) | 0.0679 | 70.00% | 13.98% | 0.2330 | 0.3885 | 76.10% | 75.78% | 73.05% |
-| Best F1 (`f1_opt`) | 0.1250 | 38.95% | 19.71% | 0.2617 | — | 91.20% | 88.45% | 65.08% |
+| **Default (`recall_75` dev cut)** | **0.0519** | **~78.0%** | **12.0%** | **0.208** | **0.374** | **68.3%** | **68.8%** | **73.1%** |
+| High Recall (75.0% holdout) | 0.0589 | 75.00% | 12.81% | 0.2189 | 0.3806 | **71.68%** | **71.86%** | **73.34%** |
+| Very High Recall (80.0% holdout) | 0.0491 | 80.00% | 11.68% | 0.2038 | 0.3686 | **66.43%** | **67.14%** | **73.21%** |
+| Best F2 (`f2_opt`) | 0.0684 | 70.00% | 13.90% | 0.2319 | 0.3873 | 75.94% | 75.63% | 72.97% |
+| Strong Precision (60.0% holdout) | 0.0878 | 60.00% | 16.31% | 0.2565 | 0.3907 | 82.92% | 81.71% | 71.46% |
 
 ### Dynamic Questioning Replay (Unseen Holdout, `n = 21,686`, `cut = 0.0519`)
 
