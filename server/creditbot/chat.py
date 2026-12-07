@@ -449,7 +449,8 @@ def _progress(state, key, risk):
     elif risk is None:
         share = answered / (answered + 2)
     else:
-        start, goal = 0.12, max_risk() or load_scorer_for_mode().policy.max_risk
+        goal = max(max_risk() or load_scorer_for_mode().policy.max_risk, 1e-6)
+        start = max(0.50, goal * 3.0)
         share = min(max(math.log(start / max(risk, 1e-6)) / math.log(start / goal), 0.0), 1.0) * 0.9
         share = max(share, answered / (answered + 3))
     before = state.get("bar", 0.0)
