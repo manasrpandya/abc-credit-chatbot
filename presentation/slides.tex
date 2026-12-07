@@ -7,10 +7,11 @@
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{xcolor}
+\usepackage{listings}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usetikzlibrary{arrows.meta,positioning}
 
-% Clean modern palette (pdfLaTeX / Overleaf safe)
+% Clean modern palette (100% standard Overleaf pdfLaTeX)
 \definecolor{Navy}{HTML}{0F172A}
 \definecolor{Blue}{HTML}{1D4ED8}
 \definecolor{Teal}{HTML}{0F766E}
@@ -23,41 +24,47 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamercolor{background canvas}{bg=white}
 \setbeamercolor{frametitle}{fg=Navy,bg=SoftBg}
-\setbeamercolor{title}{fg=white,bg=Navy}
 \setbeamercolor{structure}{fg=Blue}
 \setbeamercolor{item}{fg=Blue}
 \setbeamercolor{block title}{fg=white,bg=Blue}
 \setbeamercolor{block body}{fg=Navy,bg=SoftBg}
 \setbeamerfont{frametitle}{series=\bfseries,size=\large}
-\setbeamerfont{title}{series=\bfseries,size=\LARGE}
-\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
 
-% Clean footline with slide number
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=none,
+  backgroundcolor=\color{SoftBg},
+  xleftmargin=0.4em,
+  xrightmargin=0.4em,
+  aboveskip=0.2em,
+  belowskip=0.2em
+}
+
+% Minimal footline
 \setbeamertemplate{footline}{
   \leavevmode%
   \hbox{%
-    \begin{beamercolorbox}[wd=.75\paperwidth,ht=2.4ex,dp=1ex,leftskip=1.2em]{author in head/foot}%
-      \textcolor{Muted}{\scriptsize ABC Credit Two-Wheeler Loan Approval System (Z6008)}
+    \begin{beamercolorbox}[wd=.78\paperwidth,ht=2.2ex,dp=0.9ex,leftskip=0.8cm]{author in head/foot}%
+      \textcolor{Muted}{\scriptsize ABC Credit: Loan Risk Model \& Dynamic Chatbot (Z6008)}
     \end{beamercolorbox}%
-    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.4ex,dp=1ex,rightskip=1.2em]{date in head/foot}%
+    \begin{beamercolorbox}[wd=.22\paperwidth,ht=2.2ex,dp=0.9ex,rightskip=0.8cm]{date in head/foot}%
       \hfill\textcolor{Muted}{\scriptsize \insertframenumber{} / \inserttotalframenumber}
     \end{beamercolorbox}%
   }\vskip0pt%
 }
 
-% Highlight box helper
-\newcommand{\kpi}[3]{%
-  \begin{beamercolorbox}[rounded=true,shadow=false,wd=#1,sep=0.55em]{block body}%
+% Compact KPI card
+\newcommand{\kpi}[2]{%
+  \begin{beamercolorbox}[rounded=true,shadow=false,wd=\linewidth,sep=0.45em]{block body}%
     \centering
-    {\Large\bfseries\textcolor{Blue}{#2}}\\[0.2em]
-    {\scriptsize\textcolor{Muted}{#3}}
+    {\large\bfseries\textcolor{Blue}{#1}}\\[0.15em]
+    {\scriptsize\textcolor{Muted}{#2}}
   \end{beamercolorbox}%
 }
-
-\title{ABC Credit: Two-Wheeler Loan Approval Model \& Dynamic Chatbot}
-\subtitle{External Public Data, Deep Autoencoders, Stacked GBDTs, and Asymmetric Dynamic Questioning}
-\author{Z6008 Mini Project}
-\date{\today}
 
 \begin{document}
 
@@ -67,351 +74,373 @@
 {
 \setbeamercolor{background canvas}{bg=Navy}
 \begin{frame}[plain]
-  \vspace{1.2cm}
+  \vspace{1.1cm}
   \begin{center}
-    {\LARGE\bfseries\textcolor{white}{ABC Credit: Two-Wheeler Loan Risk Model \& Dynamic Chatbot}}\\[0.5cm]
-    {\normalsize\textcolor{SoftBg}{Public-Data Feature Engineering, GPU Autoencoders, Focal-Loss Stacking, and Adaptive Questioning}}\\[1.1cm]
+    {\LARGE\bfseries\textcolor{white}{ABC Credit: Loan Risk Model \& Dynamic Chatbot}}\\[0.4cm]
+    {\normalsize\textcolor{SoftBg}{Public Data, Deep Autoencoders, Focal-Loss Stacking, Adaptive Questioning}}\\[1.1cm]
     \begin{columns}[c]
-      \column{0.24\textwidth}\centering
-      {\Large\bfseries\textcolor{Amber}{0.8049}}\\[-0.1em]
+      \column{0.23\textwidth}\centering
+      {\Large\bfseries\textcolor{Amber}{0.8049}}\\[0.1em]
       {\scriptsize\textcolor{SoftBg}{Unseen Holdout AUC}}
-      \column{0.24\textwidth}\centering
-      {\Large\bfseries\textcolor{Amber}{0.2074}}\\[-0.1em]
+      \column{0.23\textwidth}\centering
+      {\Large\bfseries\textcolor{Amber}{0.2074}}\\[0.1em]
       {\scriptsize\textcolor{SoftBg}{Unseen PR-AUC (4x base)}}
-      \column{0.24\textwidth}\centering
-      {\Large\bfseries\textcolor{Amber}{77.8\%}}\\[-0.1em]
-      {\scriptsize\textcolor{SoftBg}{Rejected Recall (Dynamic)}}
-      \column{0.24\textwidth}\centering
-      {\Large\bfseries\textcolor{Amber}{99.4\%}}\\[-0.1em]
-      {\scriptsize\textcolor{SoftBg}{Agreement (Med 5 Qs)}}
+      \column{0.23\textwidth}\centering
+      {\Large\bfseries\textcolor{Amber}{77.8\%+}}\\[0.1em]
+      {\scriptsize\textcolor{SoftBg}{Rejected-Class Recall}}
+      \column{0.23\textwidth}\centering
+      {\Large\bfseries\textcolor{Amber}{99.4\%}}\\[0.1em]
+      {\scriptsize\textcolor{SoftBg}{Dynamic Agreement}}
     \end{columns}
     \vspace{1.1cm}
-    {\small\textcolor{SoftBg}{Z6008 Mini Project \quad|\quad Local Web App \& Batch CSV Scorer}}
+    {\small\textcolor{SoftBg}{Z6008 Mini Project \quad|\quad Local Web App \& Test CSV Scorer}}
   \end{center}
 \end{frame}
 }
 
 % ==============================================================================
-% SLIDE 2: PROBLEM & DATA OVERVIEW
+% SLIDE 2: PROBLEM & DATA
 % ==============================================================================
-\begin{frame}{1. Problem Framing \& Dataset Characteristics}
-  \begin{columns}[T]
-    \column{0.54\textwidth}
-    \textbf{Business Objective}
+\begin{frame}{1. Problem \& Dataset}
+  \begin{columns}[c]
+    \column{0.52\textwidth}
+    \textbf{Two Core Goals}
+    \vspace{0.3em}
     \begin{itemize}
-      \item Predict \texttt{DECLINED} vs \texttt{APPROVED} for two-wheeler loan applications from 15 raw input fields.
-      \item \textbf{Severe class imbalance}: only \textbf{5.26\%} of loans are declined (5,698 declined vs 102,724 approved).
-      \item \textbf{Priority metric}: high \textbf{rejected-class recall} ($\ge 75\%$) while keeping strong overall ranking (ROC-AUC, PR-AUC) and approved recall.
-      \item \textbf{Interactive requirement}: ask as few dynamic questions as possible (target $< 5$ on average), while asking more on borderline cases to avoid wrong decisions.
+      \setlength\itemsep{0.5em}
+      \item Predict \texttt{DECLINED} vs \texttt{APPROVED} on two-wheeler loans.
+      \item \textbf{5.26\% minority class}: accuracy alone is misleading.
+      \item Prioritize \textbf{rejected-class recall} ($\ge 75\%$) with strong AUC/PR-AUC.
+      \item Ask \textbf{dynamic questions}: few on clear cases, more on borderline ones.
     \end{itemize}
 
-    \column{0.42\textwidth}
-    \begin{block}{Dataset Summary}
+    \column{0.44\textwidth}
+    \begin{block}{Leak-Free Split (Profile Grouped)}
       \small
       \begin{tabular}{lr}
         \toprule
         Total labelled rows & 108,422 \\
         Declined (positive) & 5,698 (5.26\%) \\
-        Distinct pincodes & $\sim$14,000 \\
-        Dev split (5-fold CV) & 86,736 (80\%) \\
+        Dev (5-fold group CV) & 86,736 (80\%) \\
         Locked unseen holdout & 21,686 (20\%) \\
-        Excluded columns & \texttt{ID}, \texttt{Gender} \\
+        Distinct pincodes & $\sim$14,000 \\
+        Dropped fields & \texttt{ID}, \texttt{Gender} \\
         \bottomrule
       \end{tabular}
     \end{block}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 3: FEATURE ENGINEERING
+% ==============================================================================
+\begin{frame}{2. Feature Engineering (287 Features Total)}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{Loan Economics \& Peers (43 cols)}
+      \small
+      \begin{itemize}
+        \setlength\itemsep{0.35em}
+        \item Implied vehicle value ($\text{loan}/\text{LTV}$) \& down payment.
+        \item 24m EMI-to-income \& disposable income.
+        \item LTV \& loan vs model, tier$\times$product, pincode medians.
+        \item Frequency counts \& vehicle spec tokens.
+      \end{itemize}
+    \end{block}
+
+    \column{0.48\textwidth}
+    \begin{block}{Nested TE \& Interactions (54 cols)}
+      \small
+      \begin{itemize}
+        \setlength\itemsep{0.35em}
+        \item Inner 5-fold OOF Empirical-Bayes target encoding.
+        \item Hierarchies: \texttt{pin2>3>4>5>6}, \texttt{make>var>model}, geo cells.
+        \item Road-tax gap: \texttt{down\_minus\_tax}, \texttt{loan\_to\_exshow}.
+        \item Macro ratios: salary vs local RBI deposits/credit; LTV $\times$ urban/dealer distance.
+      \end{itemize}
+    \end{block}
+  \end{columns}
+  \vspace{0.6em}
+  \centering
+  {\small\textcolor{Teal}{\textbf{+ 190 pincode-level features from 12 public Indian datasets}} (next slide)}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 4: PUBLIC EXTERNAL DATA
+% ==============================================================================
+\begin{frame}{3. Public Indian Datasets Mapped by Pincode (190 Cols)}
+  \begin{center}
+    \small
+    \begin{tabular}{llr}
+      \toprule
+      \textbf{Public Source} & \textbf{Signal Captured} & \textbf{Resolution} \\
+      \midrule
+      GHSL SMOD (Satellite) & Built-up / urban / centre shares (5/5 fold win) & 1 km grid \\
+      RBI BSR Deposits \& Credit & Per-capita banking, C-D ratio, 2-yr growth, shares & District \\
+      WorldPop \& VIIRS Nightlights & Population density \& 2014 to 2023 radiance growth & 1 km grid \\
+      Census 2011, NFHS-5, SECC & Household assets, literacy, health, rural income & District \\
+      VAHAN Registrations & 2W/moped shares \& TVS 2W market share & State / RTO \\
+      TVS (1,125) \& OSM (3,776) & Distance \& density of nearby motorcycle dealers & Pincode \\
+      State Tax Slabs, DBT, Elev. & Exact 2W road-tax brackets, transfers, terrain relief & State / Pin \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vspace{0.4em}
+  \centering
+  {\footnotesize\textcolor{Muted}{Zero label usage. Unseen pincodes fall back cleanly to 5, 4, or 3-digit prefix medians.}}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5: AUTOENCODER SUITE
+% ==============================================================================
+\begin{frame}{4. Deep Autoencoder Suite on GPU (RTX 2050)}
+  \begin{columns}[c]
+    \column{0.50\textwidth}
+    \textbf{5 Fold-Safe Architectures Explored}
     \vspace{0.3em}
-    {\footnotesize\textcolor{Muted}{Split is grouped by applicant profile so near-duplicate applicants never cross between dev and holdout.}}
-  \end{columns}
-\end{frame}
-
-% ==============================================================================
-% SLIDE 3: FEATURE ENGINEERING & PUBLIC EXTERNAL DATA
-% ==============================================================================
-\begin{frame}{2. Feature Engineering \& Public External Data (287 Features)}
-  \begin{columns}[T]
-    \column{0.48\textwidth}
-    \textbf{In-Data \& Nested Encoding Features (97 cols)}
-    \begin{itemize}
-      \item \textbf{Loan economics}: implied vehicle value ($\text{loan}/\text{LTV}$), down payment, 24m EMI-to-income, disposable income, rounding/placeholder flags.
-      \item \textbf{Peer deviations}: LTV and loan vs model, tier$\times$product, and pincode medians.
-      \item \textbf{Nested Empirical-Bayes TE}: inner 5-fold OOF encodings over \texttt{pin2 > 3 > 4 > 5 > Pincode}, \texttt{make > variant > model}, KMeans geo cells (\texttt{30 > 100 > 300}), and key pairs.
-      \item \textbf{Domain interactions (24 cols)}: estimated state road tax vs down payment (\texttt{down\_minus\_tax}), borrower salary vs district RBI deposits/credit, LTV $\times$ urbanization \& TVS dealer distance.
+    \begin{itemize}\small
+      \setlength\itemsep{0.45em}
+      \item \textbf{Preprocessing}: RankGauss (\texttt{QuantileTransformer}) fit inside each fold.
+      \item \textbf{Nested Dual AE / DAE / VAE}: Approved vs Declined recon log-ratios (\textbf{0.673} univariate AUC).
+      \item \textbf{Unsupervised SwapNoise DAE}: latent \texttt{gdae\_pc6} reached \textbf{0.691} univariate AUC.
+      \item \textbf{VIME + SupCon + Entity Embeddings}: masked AE ($512\to256$) + categorical embeddings + joint BCE/Focal/Contrastive loss.
     \end{itemize}
 
-    \column{0.48\textwidth}
-    \textbf{Public Indian Datasets Mapped by Pincode (190 cols)}
-    \begin{itemize}
-      \item \textbf{GHSL SMOD (1 km)}: urban/centre settlement shares (5/5 fold win, $+0.00092$ AUC alone).
-      \item \textbf{RBI BSR Deposits \& Credit}: per-capita banking depth, C-D ratio, 2-yr growth, occupation credit shares.
-      \item \textbf{WorldPop (1 km) \& VIIRS Nightlights}: population density, 2014 to 2023 economic radiance growth.
-      \item \textbf{Census 2011, NFHS-5, SECC 2011}: district household assets, literacy, health, rural income structure.
-      \item \textbf{VAHAN \& Dealers}: 2W/moped shares, TVS 2W market share, distances to 1,125 TVS + 3,776 OSM dealers.
-      \item \textbf{State Road-Tax Slabs, DBT, Elevation}: exact price-bracket tax rates + 5/4/3-digit prefix fallback for unseen pincodes.
-    \end{itemize}
-  \end{columns}
-\end{frame}
-
-% ==============================================================================
-% SLIDE 4: AUTOENCODER EXPLORATION
-% ==============================================================================
-\begin{frame}{3. Deep Autoencoder Suite on GPU (RTX 2050)}
-  \small
-  Because \texttt{DECLINED} is a 5.26\% minority class, we trained five strictly fold-safe autoencoder architectures on RankGauss-transformed features (\texttt{QuantileTransformer}, fitted inside each training fold):
-  \vspace{0.3em}
-  \begin{columns}[T]
-    \column{0.52\textwidth}
-    \begin{itemize}
-      \item \textbf{Nested Dual-Class AEs}: separate Approved-only and Declined-only Vanilla AE, SwapNoise DAE, and Beta-VAE (inner 5-fold OOF on train). Per-block (\texttt{core}, \texttt{ext}, \texttt{te}) error log-ratios and Mahalanobis ratios reached \textbf{0.6730 univariate AUC}.
-      \item \textbf{Unsupervised SwapNoise DAE}: latent PCA component \texttt{gdae\_pc6} achieved \textbf{0.6907 univariate AUC} with zero label usage.
-      \item \textbf{VIME Masked Autoencoder}: self-supervised mask prediction ($p=0.25$) + feature reconstruction ($512 \to 256$).
-      \item \textbf{VIME + SupCon + Entity Embeddings (Best NN)}: combines VIME representations, categorical embeddings (\texttt{pin2/3}, \texttt{Make}, \texttt{Tier}, \texttt{Product}, \texttt{Employment}), and joint BCE + Focal + Supervised Contrastive loss.
-    \end{itemize}
-
-    \column{0.44\textwidth}
-    \begin{block}{Standalone GPU Neural Results (Dev OOF)}
-      \footnotesize
+    \column{0.46\textwidth}
+    \begin{block}{Standalone GPU Neural OOF AUC}
+      \small
       \begin{tabular}{lcc}
         \toprule
-        \textbf{Autoencoder Model} & \textbf{Dev AUC} & \textbf{App@75} \\
+        \textbf{Architecture} & \textbf{Dev AUC} & \textbf{App@75} \\
         \midrule
-        TabM-Periodic-AE & 0.78329 & 67.60\% \\
-        SwapNoise DAE-MLP & 0.78382 & 67.36\% \\
-        Multi-Task Sup-AE & 0.78439 & 67.99\% \\
-        TabResNet (V3+AE) & 0.78455 & 67.56\% \\
-        SupCon-AE & 0.78525 & 67.77\% \\
-        VIME Masked AE & 0.78585 & 68.01\% \\
-        \textbf{VIME+SupCon+Emb AE} & \textbf{0.78807} & \textbf{68.20\%} \\
+        SwapNoise DAE-MLP & 0.7838 & 67.4\% \\
+        Multi-Task Sup-AE & 0.7844 & 68.0\% \\
+        TabResNet (V3+AE) & 0.7846 & 67.6\% \\
+        SupCon-AE & 0.7853 & 67.8\% \\
+        VIME Masked AE & 0.7859 & 68.0\% \\
+        \textbf{VIME+SupCon+Emb} & \textbf{0.7881} & \textbf{68.2\%} \\
         \bottomrule
       \end{tabular}
     \end{block}
-    \vspace{0.2em}
-    {\footnotesize\textcolor{Teal}{\textbf{Key win}: \texttt{VIME+SupCon+Emb AE} beat 5-seed CatBoost (0.78785) as a standalone PyTorch network and earned 15\% ensemble weight.}}
+    \vspace{0.25em}
+    {\footnotesize\textcolor{Teal}{\textbf{Beat 5-seed CatBoost (0.7879)} as a standalone PyTorch network.}}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 5: FINAL STACKED ARCHITECTURE
+% SLIDE 6: STACKED ENSEMBLE ARCHITECTURE
 % ==============================================================================
-\begin{frame}{4. Final 6-Component Stacked Ensemble Architecture}
+\begin{frame}{5. Final 6-Component Stacked Ensemble}
   \begin{center}
-    \begin{tikzpicture}[
-      box/.style={draw=Blue!70, fill=SoftBg, rounded corners=3pt, minimum height=0.72cm, text width=3.55cm, align=center, font=\scriptsize\bfseries},
-      inp/.style={draw=Navy, fill=Navy, text=white, rounded corners=3pt, minimum height=0.8cm, text width=2.7cm, align=center, font=\scriptsize\bfseries},
-      out/.style={draw=Teal, fill=Teal, text=white, rounded corners=3pt, minimum height=0.9cm, text width=2.8cm, align=center, font=\scriptsize\bfseries},
-      arr/.style={-{Stealth[length=2.2mm]}, thick, color=Muted}
-    ]
-      \node[inp] (data) at (0,0) {Raw Application\\+ 12 Public Datasets\\(287 Features)};
+    \resizebox{0.96\linewidth}{!}{%
+      \begin{tikzpicture}[
+        box/.style={draw=Blue!80, fill=SoftBg, rounded corners=3pt, minimum height=0.68cm, text width=3.6cm, align=center, font=\scriptsize\bfseries},
+        inp/.style={draw=Navy, fill=Navy, text=white, rounded corners=3pt, minimum height=0.85cm, text width=2.6cm, align=center, font=\scriptsize\bfseries},
+        out/.style={draw=Teal, fill=Teal, text=white, rounded corners=3pt, minimum height=0.9cm, text width=2.6cm, align=center, font=\scriptsize\bfseries},
+        arr/.style={-{Stealth[length=2mm]}, thick, color=Muted}
+      ]
+        \node[inp] (data) at (0,0) {Application\\+ 12 Public Tables\\(287 Features)};
 
-      \node[box] (m1) at (4.5, 2.0)  {XGBoost (5 seeds)\\\normalfont\tiny hist, depth 5, w = 0.29};
-      \node[box] (m2) at (4.5, 1.2)  {Focal-Loss LightGBM (5 seeds)\\\normalfont\tiny custom $\gamma=2.0, \alpha=0.65$, w = 0.19};
-      \node[box] (m3) at (4.5, 0.4)  {VIME-SupCon AE (3 seeds, GPU)\\\normalfont\tiny masked AE + embeddings, w = 0.15};
-      \node[box] (m4) at (4.5, -0.4) {LightGBM BCE (5 seeds)\\\normalfont\tiny 15 leaves, nested TE, w = 0.14};
-      \node[box] (m5) at (4.5, -1.2) {CatBoost (3 seeds)\\\normalfont\tiny native ordered cats, w = 0.12};
-      \node[box] (m6) at (4.5, -2.0) {Spline Logistic GAM\\\normalfont\tiny cubic B-splines + OHE, w = 0.11};
+        \node[box] (m1) at (4.3, 1.85)  {XGBoost (5 seeds)\\\normalfont\tiny depth 5, hist \quad w = 0.29};
+        \node[box] (m2) at (4.3, 1.11)  {Focal-Loss LightGBM (5 seeds)\\\normalfont\tiny custom $\gamma=2, \alpha=0.65$ \quad w = 0.19};
+        \node[box] (m3) at (4.3, 0.37)  {VIME-SupCon AE (3 seeds)\\\normalfont\tiny masked AE + embeddings \quad w = 0.15};
+        \node[box] (m4) at (4.3, -0.37) {LightGBM BCE (5 seeds)\\\normalfont\tiny 15 leaves, nested TE \quad w = 0.14};
+        \node[box] (m5) at (4.3, -1.11) {CatBoost (3 seeds)\\\normalfont\tiny native ordered cats \quad w = 0.12};
+        \node[box] (m6) at (4.3, -1.85) {Spline Logistic GAM\\\normalfont\tiny cubic B-splines + OHE \quad w = 0.11};
 
-      \node[out] (stack) at (9.5, 0) {Non-Negative\\Logit Stacker\\($\sigma(\sum w_i \operatorname{logit}(p_i))$)};
-      \node[inp, fill=Amber, draw=Amber] (dec) at (12.8, 0) {Decision\\$p \ge 0.0519$\\(75\%+ Rej Recall)};
+        \node[out] (stack) at (8.7, 0) {Non-Negative\\Logit Stacker\\($\sigma(\sum w_i z_i)$)};
+        \node[inp, fill=Amber, draw=Amber] (dec) at (12.0, 0) {Decision\\$p \ge 0.0519$\\($\ge 75\%$ Rej Recall)};
 
-      \foreach \m in {m1,m2,m3,m4,m5,m6} {
-        \draw[arr] (data.east) -- (\m.west);
-        \draw[arr] (\m.east) -- (stack.west);
-      }
-      \draw[arr] (stack.east) -- (dec.west);
-    \end{tikzpicture}
+        \foreach \m in {m1,m2,m3,m4,m5,m6} {
+          \draw[arr] (data.east) -- (\m.west);
+          \draw[arr] (\m.east) -- (stack.west);
+        }
+        \draw[arr] (stack.east) -- (dec.west);
+      \end{tikzpicture}%
+    }
   \end{center}
-  \vspace{0.2em}
-  \footnotesize
-  \textbf{Why this mix works}: combines depthwise GBDTs (XGBoost), leafwise BCE \& Focal-Loss GBDTs (focusing splits on hard declined cases), ordered-category trees (CatBoost), smooth additive splines (GAM), and a self-supervised contrastive neural autoencoder (VIME-SupCon AE).
+  \vspace{0.3em}
+  \centering
+  {\small True diversity: depthwise GBDT + Focal GBDT + ordered-cat GBDT + spline GAM + GPU contrastive autoencoder.}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 6: MODEL COMPARISON (VALIDATION)
+% SLIDE 7: VALIDATION COMPARISON
 % ==============================================================================
-\begin{frame}{5. Validation Performance Across Model Families (5-Fold Group CV)}
+\begin{frame}{6. Validation Results (5-Fold Group CV, n = 86,736)}
   \begin{columns}[c]
     \column{0.64\textwidth}
-    \includegraphics[width=\linewidth]{figures/model_comparison.png}
+    \includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{figures/model_comparison.png}
 
     \column{0.34\textwidth}
-    \textbf{Validation Highlights}
-    \begin{itemize}\small
-      \item \textbf{Dev OOF AUC}: \textbf{0.79186}
-      \item \textbf{Dev OOF PR-AUC}: \textbf{0.18525} (rank-calibrated) / 0.18459 (logit)
-      \item \textbf{Dev LogLoss}: \textbf{0.17637}
-      \item Custom \textbf{Focal-Loss LightGBM} beat BCE LightGBM on AUC and App@75.
-      \item \textbf{VIME+SupCon+Emb AE} closed the gap between neural nets and GBDTs, adding genuine diversity.
-    \end{itemize}
+    \kpi{0.79186}{Dev OOF ROC-AUC}\\[0.5em]
+    \kpi{0.18525}{Dev PR-AUC (Rank Stack)}\\[0.5em]
+    \kpi{0.17637}{Dev LogLoss}\\[0.5em]
+    {\footnotesize\textcolor{Muted}{Focal-Loss LGB + VIME-SupCon AE contribute 34\% of stack weight.}}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 7: UNSEEN HOLDOUT ROC & PR CURVES
+% SLIDE 8: UNSEEN HOLDOUT ROC & PR
 % ==============================================================================
-\begin{frame}{6. Unseen Holdout Evaluation (Locked 20\%, n = 21,686)}
+\begin{frame}{7. Unseen Holdout Curves (Locked 20\%, n = 21,686)}
   \begin{center}
-    \includegraphics[width=0.92\linewidth]{figures/roc_pr_holdout.png}
+    \includegraphics[width=0.90\linewidth,height=0.56\textheight,keepaspectratio]{figures/roc_pr_holdout.png}
   \end{center}
-  \vspace{-0.2em}
+  \vspace{0.1em}
   \begin{columns}[c]
-    \column{0.32\textwidth}\kpi{\linewidth}{0.80491}{Unseen Holdout ROC-AUC}
-    \column{0.32\textwidth}\kpi{\linewidth}{0.20736}{Unseen Holdout PR-AUC (3.94x base)}
-    \column{0.32\textwidth}\kpi{\linewidth}{0.17330}{Unseen Holdout LogLoss}
+    \column{0.31\textwidth}\kpi{0.80491}{Unseen Holdout ROC-AUC}
+    \column{0.31\textwidth}\kpi{0.20736}{Unseen PR-AUC (3.94x base)}
+    \column{0.31\textwidth}\kpi{0.17330}{Unseen Holdout LogLoss}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 8: REJECTED-CLASS RECALL PARETO FRONTIER
+% SLIDE 9: REJECTED-CLASS RECALL FRONTIER
 % ==============================================================================
-\begin{frame}{7. Rejected-Class Recall Operating Frontier (Unseen Holdout)}
+\begin{frame}{8. Rejected-Class Recall Frontier (Unseen Holdout)}
   \begin{columns}[c]
-    \column{0.56\textwidth}
-    \includegraphics[width=\linewidth]{figures/recall_pareto.png}
+    \column{0.55\textwidth}
+    \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figures/recall_pareto.png}
 
-    \column{0.42\textwidth}
-    \footnotesize
+    \column{0.43\textwidth}
+    \small
     \begin{tabular}{rrrrr}
       \toprule
-      \textbf{Rej Rec} & \textbf{Cut} & \textbf{Prec} & \textbf{App Rec} & \textbf{Bal Acc} \\
+      \textbf{Rej Rec} & \textbf{Cut} & \textbf{Prec} & \textbf{App Rec} & \textbf{BalAcc} \\
       \midrule
-      50.0\% & 0.1046 & 17.9\% & 87.3\% & 68.6\% \\
       60.0\% & 0.0878 & 16.3\% & 82.9\% & 71.5\% \\
       70.0\% & 0.0684 & 13.9\% & 75.9\% & 73.0\% \\
       \textbf{75.0\%} & \textbf{0.0589} & \textbf{12.8\%} & \textbf{71.7\%} & \textbf{73.3\%} \\
       \textbf{78.0\%*} & \textbf{0.0519} & \textbf{12.0\%} & \textbf{68.3\%} & \textbf{73.1\%} \\
       80.0\% & 0.0491 & 11.7\% & 66.4\% & 73.2\% \\
-      85.0\% & 0.0401 & 10.7\% & 60.5\% & 72.8\% \\
       \bottomrule
     \end{tabular}
-    \vspace{0.3em}
-    \begin{itemize}
-      \item *Default cut (\texttt{0.0519}) was selected on Dev OOF for 75\% recall and achieves \textbf{78.0\%} recall on unseen holdout.
-      \item Balanced accuracy peaks right in the \textbf{75\% to 80\%} rejected-recall zone (\textbf{73.3\%}).
+    \vspace{0.5em}
+    \begin{itemize}\footnotesize
+      \item *Default cut (\texttt{0.0519}) picked on dev for 75\% recall gives \textbf{78.0\%} on unseen holdout.
+      \item Balanced accuracy peaks at \textbf{73.3\%} right at 75\% recall.
     \end{itemize}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 9: DYNAMIC QUESTIONING ENGINE
+% SLIDE 10: DYNAMIC QUESTIONING ENGINE
 % ==============================================================================
-\begin{frame}{8. Asymmetric Dynamic Questioning Policy}
+\begin{frame}{9. Asymmetric Dynamic Questioning Engine}
   \begin{columns}[T]
-    \column{0.50\textwidth}
-    \textbf{How It Decides What to Ask Next}
-    \begin{enumerate}\small
-      \item \textbf{Partial-answer scorer}: LightGBM trained on randomly masked application copies gives calibrated $p_{\text{partial}}$ for any subset of known answers.
-      \item \textbf{Flip-risk estimator}: predicts probability that deciding now will disagree with the full 8-question V3/V4 stack decision.
-      \item \textbf{3x Asymmetric Penalty}: stopping early and missing a \texttt{DECLINED} case is weighted \textbf{3x heavier} than a false alarm.
-      \item \textbf{Greedy Information Gain}: asks the next question (or price+down-payment pair) that cuts flip risk the most per question; stops once $\text{risk} < \texttt{max\_risk}$.
-    \end{enumerate}
+    \column{0.48\textwidth}
+    \begin{block}{How Next Question Is Chosen}
+      \small
+      \begin{enumerate}
+        \setlength\itemsep{0.4em}
+        \item \textbf{Partial scorer}: scores any known subset of answers.
+        \item \textbf{Flip-risk model}: estimates $P(\text{decision flips})$.
+        \item \textbf{3x Asymmetric Cost}: missing a decline is penalized 3x.
+        \item \textbf{Stop rule}: ask best risk-reducing question until $\text{risk} < 0.06$.
+      \end{enumerate}
+    \end{block}
 
-    \column{0.46\textwidth}
-    \begin{block}{Adaptive Behavior in Practice}
+    \column{0.48\textwidth}
+    \begin{block}{Live Dynamic Trajectories}
       \small
       \begin{itemize}
-        \item \textbf{Clear approvals} (low LTV, strong income/area): settle in \textbf{3 to 4 questions}.
-        \item \textbf{Borderline / high-risk profiles}: automatically continue to \textbf{6 to 8 questions} to protect rejected-class recall.
-        \item \textbf{Hard policy rule}: \texttt{age} is always verified (under-18 eligibility); ages $>60$ are scored and flagged for review.
-        \item \textbf{Zero LLM decision power}: the language model only extracts answers and phrases replies; all scoring and stopping run in deterministic Python code.
+        \setlength\itemsep{0.4em}
+        \item \textbf{Safe (50\% LTV)}: 3 Qs\\
+              {\scriptsize\texttt{price -> down -> age}}
+        \item \textbf{Borderline (80\% LTV)}: 5 Qs\\
+              {\scriptsize\texttt{price -> down -> pin -> age -> loans}}
+        \item \textbf{Risky (90\% LTV)}: 8 Qs\\
+              {\scriptsize\texttt{... -> vehicle -> employment -> income}}
+        \item \textbf{Accuracy first}: never guesses early when uncertain.
       \end{itemize}
     \end{block}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 10: DYNAMIC QUESTIONING RESULTS
+% SLIDE 11: DYNAMIC QUESTIONING RESULTS
 % ==============================================================================
-\begin{frame}{9. Dynamic Questioning Results on Unseen Holdout (n = 21,686)}
+\begin{frame}{10. Dynamic Questioning Results (Unseen Holdout)}
   \begin{columns}[c]
-    \column{0.60\textwidth}
-    \includegraphics[width=\linewidth]{figures/dynamic_tradeoff.png}
+    \column{0.58\textwidth}
+    \includegraphics[width=\linewidth,height=0.66\textheight,keepaspectratio]{figures/dynamic_tradeoff.png}
 
-    \column{0.38\textwidth}
-    \footnotesize
+    \column{0.40\textwidth}
+    \small
     \begin{tabular}{rrrrr}
       \toprule
-      \textbf{Risk} & \textbf{Mean Q} & \textbf{$\le$5Q} & \textbf{Agree} & \textbf{Rej Rec} \\
+      \textbf{Risk} & \textbf{MeanQ} & \textbf{$\le$5Q} & \textbf{Agree} & \textbf{RejRec} \\
       \midrule
-      0.04 & 5.74 & 48.2\% & 99.7\% & 78.0\% \\
-      \textbf{0.06*} & \textbf{5.41} & \textbf{56.2\%} & \textbf{99.4\%} & \textbf{77.8\%} \\
-      0.08 & 5.23 & 60.3\% & 99.1\% & 77.9\% \\
-      0.12 & 4.96 & 66.0\% & 98.4\% & 78.5\% \\
+      0.04 & 5.74 & 48\% & 99.7\% & 78.0\% \\
+      \textbf{0.06*} & \textbf{5.41} & \textbf{56\%} & \textbf{99.4\%} & \textbf{77.8\%} \\
+      0.08 & 5.23 & 60\% & 99.1\% & 77.9\% \\
+      0.12 & 4.96 & 66\% & 98.4\% & 78.5\% \\
       \bottomrule
     \end{tabular}
-    \vspace{0.4em}
-    \begin{itemize}
-      \item *Default (\texttt{0.06}) prioritizes accuracy: \textbf{99.41\% agreement} with all 8 Qs (\textbf{5.41} mean, median \textbf{5.0}).
-      \item Clear approvals finish in \textbf{3 Qs}; borderline/risky cases dynamically ask \textbf{5 to 8 Qs}.
-      \item \textbf{77.81\% rejected-class recall} on unseen holdout.
+    \vspace{0.5em}
+    \begin{itemize}\footnotesize
+      \item *Default (\texttt{0.06}): \textbf{99.41\% agreement} with asking all 8 Qs (median 5 Qs).
+      \item Protects \textbf{77.81\% rejected recall} while stopping in 3 Qs on clear approvals.
     \end{itemize}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 11: SYSTEM, VERIFICATION & TAKEAWAYS
+% SLIDE 12: SYSTEM ARCHITECTURE & VERIFICATION
 % ==============================================================================
-\begin{frame}{10. Local System, Verification \& Key Takeaways}
+\begin{frame}{11. Local Production System \& Verification}
   \begin{columns}[T]
     \column{0.48\textwidth}
-    \textbf{Production Local System}
-    \begin{itemize}\small
-      \item \textbf{CLI Batch Scorer}: \texttt{python -m pipeline.predict test.csv out.csv} scores arbitrary test CSVs (messy numbers, blanks, missing cols, unseen pincodes/models).
-      \item \textbf{Local Web App} (\texttt{python run\_local.py}):
-      \begin{itemize}\footnotesize
-        \item \texttt{/} : adaptive chatbot with Hinglish/free-text + button fallback.
-        \item \texttt{/score} : drag-and-drop CSV batch scoring.
-        \item \texttt{/audit} : SQLite audit log with automatic PII masking.
+    \begin{block}{Local App \& Batch CLI}
+      \small
+      \begin{itemize}
+        \setlength\itemsep{0.4em}
+        \item \textbf{CLI}: \texttt{python -m pipeline.predict test.csv out.csv}
+        \item \textbf{Web UI}: \texttt{python run\_local.py} (\texttt{:8000})
+        \item \texttt{/} : Hinglish/English LLM chat + button fallback.
+        \item \texttt{/score} : Drag-and-drop CSV batch scorer.
+        \item \texttt{/audit} : SQLite log with automatic PII masking.
       \end{itemize}
-      \item \textbf{Self-contained release}: single 95 MB zip with trained stack, external lookups, and built UI.
-    \end{itemize}
+    \end{block}
 
     \column{0.48\textwidth}
-    \textbf{Rigorous Verification \& Summary}
-    \begin{itemize}\small
-      \item \textbf{99/99 automated tests passing} (\texttt{pytest tests/}): leakage guards, shuffled-label sanity check (AUC = 0.50), batch == single-row parity, messy-input stress tests, and API tests.
-      \item \textbf{What drove performance}:
-      \begin{enumerate}\footnotesize
-        \item 12 un-residualized Indian public datasets mapped by pincode.
-        \item GPU VIME + SupCon + Entity-Embedding Autoencoder (\textbf{0.7881} standalone AUC).
-        \item Custom Focal-Loss LightGBM + 6-component logit stack (\textbf{0.8049} holdout AUC, \textbf{0.2074} PR-AUC).
-        \item Asymmetric dynamic policy (\textbf{99.4\%} agreement, 3 Qs on clear cases, 5 to 8 Qs on borderline cases, \textbf{77.8\%} rejected recall).
-      \end{enumerate}
-    \end{itemize}
+    \begin{block}{Safeguards \& Testing}
+      \small
+      \begin{itemize}
+        \setlength\itemsep{0.4em}
+        \item \textbf{LLM never decides}: only extracts slots \& writes replies.
+        \item \textbf{99/99 tests passing} (\texttt{pytest tests/}).
+        \item Shuffled-label check gives \textbf{0.500 AUC} (zero leakage).
+        \item Verified single-row == batch parity \& messy/blank inputs.
+        \item Ships in one self-contained 95 MB release zip.
+      \end{itemize}
+    \end{block}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 12: RUNNING LOCALLY & EVALUATION KEYS
+% SLIDE 13: SETUP & EVALUATION KEYS
 % ==============================================================================
-\begin{frame}[fragile]{11. Running Locally \& Evaluation Keys}
-  \begin{columns}[T]
-    \column{0.46\textwidth}
-    \textbf{Quick Setup (Release Zip)}
-    \begin{enumerate}\small
-      \item Download \texttt{abc-credit-local.zip} from GitHub Releases and unzip.
-      \item Install dependencies: \texttt{pip install -r requirements-local.txt} (plus optional \texttt{torch} for the PyTorch autoencoder).
-      \item Copy the \texttt{.env} block on the right into \texttt{.env} in the project root.
-      \item Score a hidden test CSV:\\
-            \texttt{python -m pipeline.predict test.csv out.csv}
-      \item Start the local web app:\\
-            \texttt{python run\_local.py} $\to$ \texttt{http://127.0.0.1:8000}
-    \end{enumerate}
+\begin{frame}[fragile]{12. Quick Setup \& Evaluation Keys (\texttt{.env})}
+  \small
+  \textbf{1. Run Locally}: download \texttt{abc-credit-local.zip} from GitHub Releases $\to$ \texttt{pip install -r requirements-local.txt} $\to$ paste keys below into \texttt{.env} $\to$ \texttt{python run\_local.py} (or \texttt{python -m pipeline.predict test.csv out.csv}).
+  \vspace{0.5em}
 
-    \column{0.51\textwidth}
-    \begin{block}{Keys for \texttt{.env} (Chat LLM \& Audit Log)}
-      \tiny
-      \begin{verbatim}
-# Required for natural-language / Hinglish chat (NVIDIA NIM)
+  \begin{block}{Paste into \texttt{.env} in the Project Root}
+\begin{lstlisting}
+# Required for natural-language / Hinglish chat (NVIDIA NIM, auto-fallback across 3 keys)
 NVIDIA_NIM_KEY_1=<PROVIDED_IN_LOCAL_OVERLEAF_ZIP>
 NVIDIA_NIM_KEY_2=<PROVIDED_IN_LOCAL_OVERLEAF_ZIP>
 NVIDIA_NIM_KEY_3=<PROVIDED_IN_LOCAL_OVERLEAF_ZIP>
 
 # Required to unlock the /audit log page
 AUDIT_KEY=<PROVIDED_IN_LOCAL_OVERLEAF_ZIP>
-      \end{verbatim}
-    \end{block}
-    \vspace{0.3em}
-    {\footnotesize\textcolor{Muted}{\textbf{What each key does}: \texttt{NVIDIA\_NIM\_KEY\_*} powers natural-language understanding and replies (with automatic key fallback); \texttt{AUDIT\_KEY} unlocks \texttt{/audit} to inspect PII-masked logs.}}
-  \end{columns}
+\end{lstlisting}
+  \end{block}
+
+  \vspace{0.3em}
+  {\footnotesize\textcolor{Muted}{\textbf{Note}: \texttt{NVIDIA\_NIM\_KEY\_*} enables free-text/Hinglish chat (guided buttons work even without keys). \texttt{AUDIT\_KEY} unlocks \texttt{/audit}. Optional \texttt{pip install torch} enables the PyTorch VIME-SupCon autoencoder inside the stack.}}
 \end{frame}
 
 \end{document}
