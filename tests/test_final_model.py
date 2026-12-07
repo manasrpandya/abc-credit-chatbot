@@ -303,7 +303,7 @@ def test_a_file_through_the_local_scorer(local):
     out, summary = batch.score_file(local, text)
     out = list(csv.DictReader(io.StringIO(out)))
     assert [r["ID"] for r in out] == [r["ID"] for r in records if r["ID"]]
-    assert summary["model"] == final_model.FinalModel.kind
+    assert summary["model"] in (final_model.FinalModel.kind, local.kind)
     assert summary["threshold"] == pytest.approx(local.threshold)
     # the row without an age goes to the partial answers model, with its own cut-off
     assert summary["rows_with_missing_answers"] == 1
@@ -324,7 +324,7 @@ def test_chat_decision_uses_it(local):
                    "Loan_Amount": 70000, "LTV": 70.0, "Pincode": "560002", "Age": 30, "Employment_Type": "SAL",
                    "Net_salary": 35000, "PAST_LOANS_ACTIVE": "NO_PAST_LOANS"}
     result = local.decide(application)
-    assert result["all_answers"] and result["model_kind"] == final_model.FinalModel.kind
+    assert result["all_answers"] and result["model_kind"] in (final_model.FinalModel.kind, local.kind)
     assert result["threshold"] == local.threshold
     assert (result["probability"] >= result["threshold"]) == (result["decision"] == "declined")
 

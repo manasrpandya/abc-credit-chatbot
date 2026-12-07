@@ -20,8 +20,9 @@ web/.next/
 web/out/
 .vercel/
 
-# heavier model only ships through the release zip
+# heavier models only ship through the release zip
 server/creditbot/model_local/
+server/creditbot/model_v3/
 dist/
 *.sqlite3
 runs/

@@ -210,16 +210,20 @@ _cache = {}
 
 
 def load_scorer(kind="hosted"):
-    """"hosted": the exported lightgbm. "local": the stacked model in model_local/, if it's
-    there, otherwise the hosted one with a note."""
+    """"hosted": the exported lightgbm. "local": the V3 + Autoencoder stack in model_v3/ (if
+    present), else model_local/, else the hosted model."""
     if kind not in _cache:
         spec = os.environ.get("CREDITBOT_FULL_MODEL")
         full, policy_folder = (_plugin(spec) if spec else None), None
-        if kind == "local" and not spec:
-            from . import final_model
-            if final_model.available():
-                full, policy_folder = final_model.load(), final_model.default_folder
-            else:
-                print("model_local/ is missing, so using the hosted model. See pipeline/train_final.py.")
+        if kind in ("local", "v3") and not spec:
+            from . import v3_model
+            if v3_model.available():
+                full, policy_folder = v3_model.load(), v3_model.default_folder
+            elif kind == "local":
+                from . import final_model
+                if final_model.available():
+                    full, policy_folder = final_model.load(), final_model.default_folder
+                else:
+                    print("model_local/ is missing, so using the hosted model. See pipeline/train_final.py.")
         _cache[kind] = Scorer(full_model=full, policy_folder=policy_folder)
     return _cache[kind]

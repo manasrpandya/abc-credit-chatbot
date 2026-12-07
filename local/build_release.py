@@ -9,7 +9,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 out = root / "dist" / "abc-credit-local.zip"
-skip_parts = {"__pycache__", ".pytest_cache"}
+skip_parts = {"__pycache__", ".pytest_cache", "model_local"}
 
 
 def add_tree(z, folder, into):
@@ -20,11 +20,11 @@ def add_tree(z, folder, into):
 
 def main():
     site = root / "web" / "out"
-    model = root / "server" / "creditbot" / "model_local" / "meta.json"
+    model = root / "server" / "creditbot" / "model_v3" / "meta.json"
     if not site.exists():
         raise SystemExit("build the site first: cd web && npm install && npm run build")
     if not model.exists():
-        raise SystemExit("train the localhost model first: python -m pipeline.train_final")
+        raise SystemExit("train the V3 model first: python pipeline/v3/export_v3.py")
     if not (root / "server" / "creditbot" / "data" / "pincodes.csv.gz").exists():
         raise SystemExit("the pincode table is missing: python -m pipeline.places path/to/pincode.csv")
     out.parent.mkdir(exist_ok=True)
