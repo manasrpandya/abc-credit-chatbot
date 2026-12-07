@@ -29,3 +29,4 @@ runs/
 web/next-env.d.ts
 web/tsconfig.tsbuildinfo
 *.zip
+presentation/slides_with_keys.tex

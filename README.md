@@ -24,6 +24,14 @@ python -m pipeline.predict path/to/test.csv predictions.csv
 
 writes `ID, P(DECLINED), Decision`. if the input file already has a `Decision` column, it prints accuracy, precision, recall, f1, and auc right away.
 
+### api keys (`.env`)
+
+copy `.env.example` to `.env` in the project folder and add the keys (for course evaluation, working keys are included in the submitted presentation pdf):
+
+- `NVIDIA_NIM_KEY_1` (plus optional `_2`, `_3` backups) : required for natural-language / hinglish chat via nvidia nim. without it, the guided button flow still works.
+- `AUDIT_KEY` : required to unlock the `/audit` log page.
+- `TAVILY_API_KEY` (optional) : rough on-road prices for two-wheelers outside the training data.
+
 ### open the local site
 
 ```bash
@@ -33,9 +41,7 @@ python run_local.py
 open **http://127.0.0.1:8000**:
 - `/` : dynamic loan chatbot (stops early on clear approvals, asks more questions on borderline cases)
 - `/score` : drag and drop csv batch scoring
-- `/audit` : pii-masked application log
-
-optional: copy `.env.example` to `.env` and set `NVIDIA_API_KEY` if you want free-text/hinglish chat via nim. without it, the guided button flow works fine out of the box.
+- `/audit` : pii-masked application log (unlocked with `AUDIT_KEY`)
 
 ## headline results
 

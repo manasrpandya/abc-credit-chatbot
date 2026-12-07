@@ -379,4 +379,39 @@
   \end{columns}
 \end{frame}
 
+% ==============================================================================
+% SLIDE 12: RUNNING LOCALLY & EVALUATION KEYS
+% ==============================================================================
+\begin{frame}[fragile]{11. Running Locally \& Evaluation Keys}
+  \begin{columns}[T]
+    \column{0.46\textwidth}
+    \textbf{Quick Setup (Release Zip)}
+    \begin{enumerate}\small
+      \item Download \texttt{abc-credit-local.zip} from GitHub Releases and unzip.
+      \item Install dependencies: \texttt{pip install -r requirements-local.txt} (plus optional \texttt{torch} for the PyTorch autoencoder).
+      \item Copy the \texttt{.env} block on the right into \texttt{.env} in the project root.
+      \item Score a hidden test CSV:\\
+            \texttt{python -m pipeline.predict test.csv out.csv}
+      \item Start the local web app:\\
+            \texttt{python run\_local.py} $\to$ \texttt{http://127.0.0.1:8000}
+    \end{enumerate}
+
+    \column{0.51\textwidth}
+    \begin{block}{Keys for \texttt{.env} (Chat LLM \& Audit Log)}
+      \tiny
+      \begin{verbatim}
+# Required for natural-language / Hinglish chat (NVIDIA NIM)
+NVIDIA_NIM_KEY_1=<PROVIDED_IN_LOCAL_OVERLEAF_ZIP>
+NVIDIA_NIM_KEY_2=<PROVIDED_IN_LOCAL_OVERLEAF_ZIP>
+NVIDIA_NIM_KEY_3=<PROVIDED_IN_LOCAL_OVERLEAF_ZIP>
+
+# Required to unlock the /audit log page
+AUDIT_KEY=<PROVIDED_IN_LOCAL_OVERLEAF_ZIP>
+      \end{verbatim}
+    \end{block}
+    \vspace{0.3em}
+    {\footnotesize\textcolor{Muted}{\textbf{What each key does}: \texttt{NVIDIA\_NIM\_KEY\_*} powers natural-language understanding and replies (with automatic key fallback); \texttt{AUDIT\_KEY} unlocks \texttt{/audit} to inspect PII-masked logs.}}
+  \end{columns}
+\end{frame}
+
 \end{document}
