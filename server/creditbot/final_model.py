@@ -4,8 +4,9 @@
    the logit scale
 2. linear: a logistic regression on splines of the numbers and one-hot categories
 
-A small logistic regression on the two logits gives the final probability. Trained by
-pipeline/train_final.py, saved in model_local/. It plugs into Scorer as the full model, since
+Both parts also use public facts about the applicant's pincode area (places.py, a small table
+shipped in data/). A small logistic regression on the two logits gives the final probability.
+Trained by pipeline/train_final.py, saved in model_local/. It plugs into Scorer as the full model, since
 anything with batch_probability(rows) and a threshold works there (see scorer.py).
 
 LightGBM is walked with our own tree code (trees.py), so serving needs catboost, pandas and

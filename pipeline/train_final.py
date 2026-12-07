@@ -3,6 +3,9 @@
 The model is a logistic stack of two parts, picked in a wider model search:
   trees   5 LightGBM and 5 CatBoost models (different seeds), their logits averaged 50/50
   linear  logistic regression on cubic splines of the numbers and one-hot categories, C = 0.1
+Both also see each pincode's area (creditbot/places.py): the trees get the census and location
+numbers, the cells of nearby pincodes and their decline rates, the linear part the cell and the
+census district as categories.
 
 Steps, each saving what it makes in runs/final/ so an interrupted run picks up where it stopped:
   cv       out of fold predictions on the development rows, same 5 folds as train.py
@@ -11,7 +14,7 @@ Steps, each saving what it makes in runs/final/ so an interrupted run picks up w
            report/results/final_model.json
   export   fit on every labelled row and save to server/creditbot/model_local/
 
-    python -m pipeline.train_final               (all steps, about 35 minutes on 4 threads)
+    python -m pipeline.train_final               (all steps, about 50 minutes on 4 threads)
     python -m pipeline.train_final report export (only these)
 """
 import os
@@ -160,12 +163,13 @@ def fit_and_score(name, t_fit, y_fit, targets, scale):
     run("linear", linear_part)
 
 
-def read_parts(target):
+def read_parts(target, folder=None):
     """Saved probabilities of one set of rows: each part, seeds averaged."""
-    lgb = np.mean([np.load(runs / f"{target}_lightgbm_{s}.npy") for s in range(seeds)], axis=0)
-    cat = np.mean([np.load(runs / f"{target}_catboost_{s}.npy") for s in range(seeds)], axis=0)
+    folder = folder or runs
+    lgb = np.mean([np.load(folder / f"{target}_lightgbm_{s}.npy") for s in range(seeds)], axis=0)
+    cat = np.mean([np.load(folder / f"{target}_catboost_{s}.npy") for s in range(seeds)], axis=0)
     return {"lightgbm": lgb, "catboost": cat, "trees": sigmoid((logit(lgb) + logit(cat)) / 2),
-            "linear": np.load(runs / f"{target}_linear.npy")}
+            "linear": np.load(folder / f"{target}_linear.npy")}
 
 
 def chat_rows(rows):
@@ -194,11 +198,11 @@ def step_holdout(data):
 
 # the stack, the cut-off and the numbers
 
-def out_of_fold(data, chat=False):
+def out_of_fold(data, chat=False, folder=None):
     df, y, dev, test, folds = data
     parts = {k: np.zeros(len(dev)) for k in ("lightgbm", "catboost", "trees", "linear")}
     for k, (a, b) in enumerate(folds):
-        fold = read_parts(f"fold{k}_chat" if chat else f"fold{k}")
+        fold = read_parts(f"fold{k}_chat" if chat else f"fold{k}", folder)
         for name in parts:
             parts[name][b] = fold[name]
     return parts
@@ -206,6 +210,15 @@ def out_of_fold(data, chat=False):
 
 def stack_inputs(parts):
     return np.column_stack([logit(parts["trees"]), logit(parts["linear"])])
+
+
+def stack_out_of_fold(x_dev, y_dev, folds):
+    """The stacker's own out of fold predictions, to judge it and to choose the cut-off."""
+    p = np.zeros(len(y_dev))
+    for a, b in folds:
+        m = LogisticRegression(max_iter=2000).fit(x_dev[a], y_dev[a])
+        p[b] = m.predict_proba(x_dev[b])[:, 1]
+    return p
 
 
 def best_f1_cut(p, y):
@@ -233,14 +246,7 @@ def step_report(data):
     oof = out_of_fold(data)
     x_dev = stack_inputs(oof)
 
-    # the stacker's own out of fold predictions, to judge it and to choose the cut-off
-    fold_of = np.zeros(len(dev), int)
-    for k, (a, b) in enumerate(folds):
-        fold_of[b] = k
-    stacked_oof = np.zeros(len(dev))
-    for k in range(len(folds)):
-        m = LogisticRegression(max_iter=2000).fit(x_dev[fold_of != k], y_dev[fold_of != k])
-        stacked_oof[fold_of == k] = m.predict_proba(x_dev[fold_of == k])[:, 1]
+    stacked_oof = stack_out_of_fold(x_dev, y_dev, folds)
     stacker = LogisticRegression(max_iter=2000).fit(x_dev, y_dev)
     stack = {"trees": float(stacker.coef_[0][0]), "linear": float(stacker.coef_[0][1]),
              "intercept": float(stacker.intercept_[0])}

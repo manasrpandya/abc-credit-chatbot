@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from creditbot import batch, final_model
+from creditbot import batch, final_model, places
 from creditbot import final_features as ff
 
 header = ["ID", "Qualifications", "Employment_Type", "Age", "Pincode", "Gender", "Product_Code", "Loan_Amount",
@@ -67,7 +67,7 @@ def test_rate_encodings_of_training_rows_are_out_of_fold():
     rows, y = made_up(n=4000, noise=True)
     t = ff.clean(rows)
     feats = ff.TreeFeatures().fit(t, y, seed=0)
-    for name in ("te_pincode", "te_pin_prod", "te_pin3_model"):
+    for name in ("te_pincode", "te_pin_prod", "te_pin3_model", "te_cells_pin"):
         r = np.corrcoef(feats.train_rates[name], y)[0, 1]
         assert r < 0.05, name
 
@@ -102,11 +102,69 @@ def test_spline_logistic_matches_sklearn():
     assert np.isfinite(p).all() and 0 < p.min() < p.max() < 1
 
 
+def test_area_lookup_for_known_missing_and_broken_pincodes():
+    table = places.load()
+    known = table.table.index[100]
+    got = table.lookup([known, "400200", "", "000001"])
+    assert np.allclose(got.iloc[0].to_numpy(), table.table.loc[known].to_numpy(), equal_nan=True)
+    # not in the table, nor anything starting 4002: the typical values of pincodes starting 400
+    assert "400200" not in table.table.index and "4002" not in table.by_prefix[4].index
+    assert got.iloc[1].notna().all()
+    assert got.loc[1, "lat"] == pytest.approx(table.by_prefix[3].loc["400", "lat"])
+    assert float(got.loc[1, "geo_cluster_300"]).is_integer()
+    # blank, and no pincode anywhere near it: blanks
+    assert got.iloc[2].isna().all() and got.iloc[3].isna().all()
+
+
+def test_area_features_cope_with_odd_pincodes():
+    rows, y = made_up()
+    feats = ff.TreeFeatures().fit(ff.clean(rows), y, seed=0)
+    new, _ = made_up(n=4, seed=3)
+    new["Pincode"] = ["400200", "", "000001", "56000"]
+    x, cat, fixed = feats.matrices(ff.clean(new))
+    assert x.loc[0, "pl_lat"] > 0 and np.isfinite(x.loc[0, "te_cells_pin"])
+    assert x.loc[1:, "pl_lat"].isna().all()
+    # no cell to go on: the overall decline rate
+    assert x.loc[1, "te_cells"] == pytest.approx(feats.encodings[-2].base)
+    assert (cat.loc[1:, ["district", "cell300"]] == "NA").all().all()
+
+
 def test_gender_and_id_are_never_read():
     assert "Gender" not in ff.input_fields and "ID" not in ff.input_fields
     rows, y = made_up(500)
     t = ff.clean(rows)
     assert "Gender" not in t.columns and "ID" not in t.columns
+
+
+# district columns that describe protected groups, never model inputs
+protected_words = ("sex_ratio", "sc_share", "st_share", "female", "gender")
+
+
+def protected_columns(columns):
+    return [c for c in columns if any(w in c.lower() for w in protected_words)]
+
+
+def test_no_protected_group_column_is_a_feature():
+    assert protected_columns(places.load().columns) == []
+    rows, y = made_up(500)
+    t = ff.clean(rows)
+    x, cat, _ = ff.TreeFeatures().fit(t, y, seed=0).matrices(t, train=True)
+    assert len(x.columns) > 50 and protected_columns(x.columns) == []
+    assert protected_columns(cat.columns) == []
+
+
+def test_census_columns_carry_nothing_linear_of_the_protected_ones():
+    groups = places.here.parent.parent / "pipeline" / "district_groups.csv.gz"
+    if not groups.exists():
+        pytest.skip("made by python -m pipeline.places")
+    tab = places.load().table
+    z = pd.read_csv(groups).set_index("district_code").reindex(tab["district_code"]).to_numpy()
+    census = [c for c in tab.columns if c.startswith("c11_")]
+    for c in census:
+        v = tab[c].to_numpy()
+        ok = np.isfinite(v)
+        for j in range(z.shape[1]):
+            assert abs(np.corrcoef(v[ok], z[ok, j])[0, 1]) < 0.01, c
 
 
 # with the trained model
@@ -164,6 +222,12 @@ def test_probabilities_are_sane(model):
 
 
 @needs_model
+def test_saved_model_reads_no_protected_group_column(model):
+    columns = model.meta["lightgbm_columns"] + model.meta["catboost_columns"]
+    assert "pl_lat" in columns and protected_columns(columns) == []
+
+
+@needs_model
 def test_one_row_scores_the_same_alone_and_in_a_batch(model):
     records = real_looking()
     together = model.batch_probability(as_rows(records))
@@ -211,6 +275,22 @@ def test_junk_blanks_and_unseen_values(model):
     rows = {c: [r[c] for r in records] for c in ("Age", "Pincode", "Loan_Amount", "LTV", "Model_Description")}
     p = model.batch_probability(rows)
     assert np.isfinite(p).all()
+
+
+@needs_model
+def test_pincodes_unseen_missing_from_the_table_and_blank(model):
+    records = real_looking(6)
+    records[0]["Pincode"] = "400200"   # not in the area table, nor in training
+    records[1]["Pincode"] = "000001"   # nothing anywhere near it
+    records[2]["Pincode"] = ""
+    records[3]["Pincode"] = "12345"
+    records[4] = {c: "" for c in header}
+    together = model.batch_probability(as_rows(records))
+    assert np.isfinite(together).all() and ((together > 0) & (together < 1)).all()
+    # the same answer alone as in the batch
+    for i in range(len(records)):
+        alone = model.batch_probability(as_rows([records[i]]))
+        assert alone[0] == pytest.approx(together[i], abs=1e-9)
 
 
 @needs_model

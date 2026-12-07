@@ -1,0 +1,3063 @@
+{
+ "cut_rule": "each model's best F1 cut-off on its own out of fold predictions",
+ "cuts": {
+  "old": 0.131,
+  "v2": 0.124,
+  "v2_fair": 0.125
+ },
+ "bootstrap_repeats": 1000,
+ "score_vs_district": {
+  "dev_out_of_fold": {
+   "old": {
+    "c11_sex_ratio": -0.0672,
+    "c11_sc_share": -0.0604,
+    "c11_st_share": 0.0296,
+    "r2_all_three": 0.0399
+   },
+   "v2": {
+    "c11_sex_ratio": -0.1001,
+    "c11_sc_share": -0.0583,
+    "c11_st_share": 0.0381,
+    "r2_all_three": 0.0461
+   },
+   "v2_fair": {
+    "c11_sex_ratio": -0.0828,
+    "c11_sc_share": -0.0611,
+    "c11_st_share": 0.0395,
+    "r2_all_three": 0.042
+   }
+  },
+  "test": {
+   "old": {
+    "c11_sex_ratio": -0.0769,
+    "c11_sc_share": -0.0569,
+    "c11_st_share": 0.0426,
+    "r2_all_three": 0.0385
+   },
+   "v2": {
+    "c11_sex_ratio": -0.1103,
+    "c11_sc_share": -0.0538,
+    "c11_st_share": 0.0478,
+    "r2_all_three": 0.0451
+   },
+   "v2_fair": {
+    "c11_sex_ratio": -0.0933,
+    "c11_sc_share": -0.0572,
+    "c11_st_share": 0.05,
+    "r2_all_three": 0.0417
+   }
+  }
+ },
+ "audit": {
+  "dev_out_of_fold": {
+   "gender": {
+    "old": {
+     "groups": {
+      "Female": {
+       "rows": 20279,
+       "past_declines": 1072,
+       "base_decline_rate": 0.0529,
+       "approval_rate": 0.9065,
+       "decline_capture": 0.3312,
+       "false_decline_rate": 0.0803,
+       "precision": 0.1871,
+       "ranges": {
+        "base_decline_rate": [
+         0.0498,
+         0.0559
+        ],
+        "approval_rate": [
+         0.9021,
+         0.9102
+        ],
+        "decline_capture": [
+         0.304,
+         0.3611
+        ],
+        "false_decline_rate": [
+         0.0769,
+         0.0844
+        ],
+        "precision": [
+         0.1696,
+         0.2033
+        ]
+       }
+      },
+      "Male": {
+       "rows": 66457,
+       "past_declines": 3486,
+       "base_decline_rate": 0.0525,
+       "approval_rate": 0.905,
+       "decline_capture": 0.366,
+       "false_decline_rate": 0.08,
+       "precision": 0.2021,
+       "ranges": {
+        "base_decline_rate": [
+         0.0507,
+         0.0541
+        ],
+        "approval_rate": [
+         0.9026,
+         0.9073
+        ],
+        "decline_capture": [
+         0.3508,
+         0.3812
+        ],
+        "false_decline_rate": [
+         0.0778,
+         0.0823
+        ],
+        "precision": [
+         0.1921,
+         0.212
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0014,
+       "range": [
+        0.0001,
+        0.0057
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0003,
+       "range": [
+        0.0001,
+        0.0051
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0349,
+       "range": [
+        0.0041,
+        0.0656
+       ]
+      }
+     }
+    },
+    "v2": {
+     "groups": {
+      "Female": {
+       "rows": 20279,
+       "past_declines": 1072,
+       "base_decline_rate": 0.0529,
+       "approval_rate": 0.8941,
+       "decline_capture": 0.3591,
+       "false_decline_rate": 0.0918,
+       "precision": 0.1792,
+       "ranges": {
+        "base_decline_rate": [
+         0.0498,
+         0.0559
+        ],
+        "approval_rate": [
+         0.89,
+         0.898
+        ],
+        "decline_capture": [
+         0.333,
+         0.3877
+        ],
+        "false_decline_rate": [
+         0.0881,
+         0.0958
+        ],
+        "precision": [
+         0.1634,
+         0.1948
+        ]
+       }
+      },
+      "Male": {
+       "rows": 66457,
+       "past_declines": 3486,
+       "base_decline_rate": 0.0525,
+       "approval_rate": 0.8941,
+       "decline_capture": 0.3999,
+       "false_decline_rate": 0.0897,
+       "precision": 0.198,
+       "ranges": {
+        "base_decline_rate": [
+         0.0507,
+         0.0541
+        ],
+        "approval_rate": [
+         0.8916,
+         0.8965
+        ],
+        "decline_capture": [
+         0.3841,
+         0.4153
+        ],
+        "false_decline_rate": [
+         0.0873,
+         0.0922
+        ],
+        "precision": [
+         0.1886,
+         0.2074
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0,
+       "range": [
+        0.0001,
+        0.0054
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0021,
+       "range": [
+        0.0001,
+        0.007
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0407,
+       "range": [
+        0.008,
+        0.072
+       ]
+      }
+     },
+     "gap_change_vs_old": {
+      "parity_gap": {
+       "value": -0.0014,
+       "range": [
+        -0.003,
+        0.0031
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0018,
+       "range": [
+        -0.0026,
+        0.0036
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0058,
+       "range": [
+        -0.0116,
+        0.0227
+       ]
+      }
+     }
+    },
+    "v2_fair": {
+     "groups": {
+      "Female": {
+       "rows": 20279,
+       "past_declines": 1072,
+       "base_decline_rate": 0.0529,
+       "approval_rate": 0.8963,
+       "decline_capture": 0.3591,
+       "false_decline_rate": 0.0894,
+       "precision": 0.1831,
+       "ranges": {
+        "base_decline_rate": [
+         0.0498,
+         0.0559
+        ],
+        "approval_rate": [
+         0.892,
+         0.9001
+        ],
+        "decline_capture": [
+         0.331,
+         0.389
+        ],
+        "false_decline_rate": [
+         0.0858,
+         0.0935
+        ],
+        "precision": [
+         0.1665,
+         0.1983
+        ]
+       }
+      },
+      "Male": {
+       "rows": 66457,
+       "past_declines": 3486,
+       "base_decline_rate": 0.0525,
+       "approval_rate": 0.8959,
+       "decline_capture": 0.3933,
+       "false_decline_rate": 0.0881,
+       "precision": 0.1981,
+       "ranges": {
+        "base_decline_rate": [
+         0.0507,
+         0.0541
+        ],
+        "approval_rate": [
+         0.8934,
+         0.8983
+        ],
+        "decline_capture": [
+         0.3773,
+         0.4091
+        ],
+        "false_decline_rate": [
+         0.0859,
+         0.0906
+        ],
+        "precision": [
+         0.1886,
+         0.2079
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0004,
+       "range": [
+        0.0001,
+        0.0056
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0013,
+       "range": [
+        0.0001,
+        0.0063
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0341,
+       "range": [
+        0.0041,
+        0.0663
+       ]
+      }
+     },
+     "gap_change_vs_old": {
+      "parity_gap": {
+       "value": -0.001,
+       "range": [
+        -0.0027,
+        0.0027
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.001,
+       "range": [
+        -0.0021,
+        0.0029
+       ]
+      },
+      "capture_gap": {
+       "value": -0.0008,
+       "range": [
+        -0.0163,
+        0.0161
+       ]
+      }
+     }
+    }
+   },
+   "sc_st_share": {
+    "old": {
+     "groups": {
+      "0.008 to 0.154": {
+       "rows": 17232,
+       "past_declines": 906,
+       "base_decline_rate": 0.0526,
+       "approval_rate": 0.9011,
+       "decline_capture": 0.4018,
+       "false_decline_rate": 0.0821,
+       "precision": 0.2135,
+       "ranges": {
+        "base_decline_rate": [
+         0.0491,
+         0.0558
+        ],
+        "approval_rate": [
+         0.8965,
+         0.9058
+        ],
+        "decline_capture": [
+         0.3709,
+         0.435
+        ],
+        "false_decline_rate": [
+         0.0779,
+         0.0865
+        ],
+        "precision": [
+         0.1943,
+         0.2342
+        ]
+       }
+      },
+      "0.154 to 0.197": {
+       "rows": 17263,
+       "past_declines": 870,
+       "base_decline_rate": 0.0504,
+       "approval_rate": 0.9128,
+       "decline_capture": 0.3218,
+       "false_decline_rate": 0.0748,
+       "precision": 0.1859,
+       "ranges": {
+        "base_decline_rate": [
+         0.0471,
+         0.0538
+        ],
+        "approval_rate": [
+         0.9085,
+         0.9169
+        ],
+        "decline_capture": [
+         0.2891,
+         0.3529
+        ],
+        "false_decline_rate": [
+         0.0708,
+         0.0788
+        ],
+        "precision": [
+         0.1667,
+         0.2068
+        ]
+       }
+      },
+      "0.197 to 0.233": {
+       "rows": 17449,
+       "past_declines": 1018,
+       "base_decline_rate": 0.0583,
+       "approval_rate": 0.8975,
+       "decline_capture": 0.3782,
+       "false_decline_rate": 0.0854,
+       "precision": 0.2153,
+       "ranges": {
+        "base_decline_rate": [
+         0.0549,
+         0.062
+        ],
+        "approval_rate": [
+         0.8928,
+         0.9019
+        ],
+        "decline_capture": [
+         0.3495,
+         0.4083
+        ],
+        "false_decline_rate": [
+         0.0812,
+         0.0898
+        ],
+        "precision": [
+         0.1957,
+         0.2343
+        ]
+       }
+      },
+      "0.233 to 0.316": {
+       "rows": 17015,
+       "past_declines": 826,
+       "base_decline_rate": 0.0485,
+       "approval_rate": 0.9173,
+       "decline_capture": 0.3511,
+       "false_decline_rate": 0.069,
+       "precision": 0.2061,
+       "ranges": {
+        "base_decline_rate": [
+         0.0452,
+         0.0515
+        ],
+        "approval_rate": [
+         0.9129,
+         0.9214
+        ],
+        "decline_capture": [
+         0.3193,
+         0.382
+        ],
+        "false_decline_rate": [
+         0.065,
+         0.0731
+        ],
+        "precision": [
+         0.1845,
+         0.2258
+        ]
+       }
+      },
+      "0.316 to 0.986": {
+       "rows": 17777,
+       "past_declines": 938,
+       "base_decline_rate": 0.0528,
+       "approval_rate": 0.8985,
+       "decline_capture": 0.3326,
+       "false_decline_rate": 0.0886,
+       "precision": 0.1729,
+       "ranges": {
+        "base_decline_rate": [
+         0.0496,
+         0.0561
+        ],
+        "approval_rate": [
+         0.8943,
+         0.903
+        ],
+        "decline_capture": [
+         0.3033,
+         0.365
+        ],
+        "false_decline_rate": [
+         0.0842,
+         0.0926
+        ],
+        "precision": [
+         0.1566,
+         0.1913
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0198,
+       "range": [
+        0.0156,
+        0.026
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0196,
+       "range": [
+        0.0142,
+        0.0255
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0799,
+       "range": [
+        0.053,
+        0.1279
+       ]
+      }
+     }
+    },
+    "v2": {
+     "groups": {
+      "0.008 to 0.154": {
+       "rows": 17232,
+       "past_declines": 906,
+       "base_decline_rate": 0.0526,
+       "approval_rate": 0.8935,
+       "decline_capture": 0.4227,
+       "false_decline_rate": 0.089,
+       "precision": 0.2086,
+       "ranges": {
+        "base_decline_rate": [
+         0.0491,
+         0.0558
+        ],
+        "approval_rate": [
+         0.8887,
+         0.8983
+        ],
+        "decline_capture": [
+         0.3917,
+         0.4571
+        ],
+        "false_decline_rate": [
+         0.0846,
+         0.0934
+        ],
+        "precision": [
+         0.1909,
+         0.2287
+        ]
+       }
+      },
+      "0.154 to 0.197": {
+       "rows": 17263,
+       "past_declines": 870,
+       "base_decline_rate": 0.0504,
+       "approval_rate": 0.9006,
+       "decline_capture": 0.3529,
+       "false_decline_rate": 0.086,
+       "precision": 0.1789,
+       "ranges": {
+        "base_decline_rate": [
+         0.0471,
+         0.0538
+        ],
+        "approval_rate": [
+         0.8961,
+         0.9051
+        ],
+        "decline_capture": [
+         0.3228,
+         0.3847
+        ],
+        "false_decline_rate": [
+         0.0815,
+         0.0901
+        ],
+        "precision": [
+         0.1613,
+         0.1977
+        ]
+       }
+      },
+      "0.197 to 0.233": {
+       "rows": 17449,
+       "past_declines": 1018,
+       "base_decline_rate": 0.0583,
+       "approval_rate": 0.8782,
+       "decline_capture": 0.4175,
+       "false_decline_rate": 0.1035,
+       "precision": 0.2,
+       "ranges": {
+        "base_decline_rate": [
+         0.0549,
+         0.062
+        ],
+        "approval_rate": [
+         0.8734,
+         0.8831
+        ],
+        "decline_capture": [
+         0.3859,
+         0.4486
+        ],
+        "false_decline_rate": [
+         0.0989,
+         0.1082
+        ],
+        "precision": [
+         0.1832,
+         0.2171
+        ]
+       }
+      },
+      "0.233 to 0.316": {
+       "rows": 17015,
+       "past_declines": 826,
+       "base_decline_rate": 0.0485,
+       "approval_rate": 0.908,
+       "decline_capture": 0.3814,
+       "false_decline_rate": 0.0772,
+       "precision": 0.2013,
+       "ranges": {
+        "base_decline_rate": [
+         0.0452,
+         0.0515
+        ],
+        "approval_rate": [
+         0.9037,
+         0.9123
+        ],
+        "decline_capture": [
+         0.3489,
+         0.4131
+        ],
+        "false_decline_rate": [
+         0.0735,
+         0.0815
+        ],
+        "precision": [
+         0.1812,
+         0.2195
+        ]
+       }
+      },
+      "0.316 to 0.986": {
+       "rows": 17777,
+       "past_declines": 938,
+       "base_decline_rate": 0.0528,
+       "approval_rate": 0.8905,
+       "decline_capture": 0.3721,
+       "false_decline_rate": 0.0949,
+       "precision": 0.1793,
+       "ranges": {
+        "base_decline_rate": [
+         0.0496,
+         0.0561
+        ],
+        "approval_rate": [
+         0.8859,
+         0.8952
+        ],
+        "decline_capture": [
+         0.3396,
+         0.4029
+        ],
+        "false_decline_rate": [
+         0.0903,
+         0.0991
+        ],
+        "precision": [
+         0.1627,
+         0.1967
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0298,
+       "range": [
+        0.0231,
+        0.036
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0263,
+       "range": [
+        0.0197,
+        0.0324
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0699,
+       "range": [
+        0.0444,
+        0.1183
+       ]
+      }
+     },
+     "gap_change_vs_old": {
+      "parity_gap": {
+       "value": 0.01,
+       "range": [
+        0.0041,
+        0.0129
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0067,
+       "range": [
+        0.0004,
+        0.0115
+       ]
+      },
+      "capture_gap": {
+       "value": -0.01,
+       "range": [
+        -0.0311,
+        0.0176
+       ]
+      }
+     }
+    },
+    "v2_fair": {
+     "groups": {
+      "0.008 to 0.154": {
+       "rows": 17232,
+       "past_declines": 906,
+       "base_decline_rate": 0.0526,
+       "approval_rate": 0.8935,
+       "decline_capture": 0.426,
+       "false_decline_rate": 0.0888,
+       "precision": 0.2102,
+       "ranges": {
+        "base_decline_rate": [
+         0.0491,
+         0.0558
+        ],
+        "approval_rate": [
+         0.8886,
+         0.8982
+        ],
+        "decline_capture": [
+         0.3948,
+         0.4608
+        ],
+        "false_decline_rate": [
+         0.0843,
+         0.0934
+        ],
+        "precision": [
+         0.1916,
+         0.2309
+        ]
+       }
+      },
+      "0.154 to 0.197": {
+       "rows": 17263,
+       "past_declines": 870,
+       "base_decline_rate": 0.0504,
+       "approval_rate": 0.9051,
+       "decline_capture": 0.3402,
+       "false_decline_rate": 0.0819,
+       "precision": 0.1806,
+       "ranges": {
+        "base_decline_rate": [
+         0.0471,
+         0.0538
+        ],
+        "approval_rate": [
+         0.9006,
+         0.9097
+        ],
+        "decline_capture": [
+         0.3088,
+         0.3696
+        ],
+        "false_decline_rate": [
+         0.0778,
+         0.086
+        ],
+        "precision": [
+         0.1624,
+         0.199
+        ]
+       }
+      },
+      "0.197 to 0.233": {
+       "rows": 17449,
+       "past_declines": 1018,
+       "base_decline_rate": 0.0583,
+       "approval_rate": 0.8805,
+       "decline_capture": 0.4116,
+       "false_decline_rate": 0.1015,
+       "precision": 0.2009,
+       "ranges": {
+        "base_decline_rate": [
+         0.0549,
+         0.062
+        ],
+        "approval_rate": [
+         0.8757,
+         0.8849
+        ],
+        "decline_capture": [
+         0.3794,
+         0.4413
+        ],
+        "false_decline_rate": [
+         0.097,
+         0.1061
+        ],
+        "precision": [
+         0.1832,
+         0.2179
+        ]
+       }
+      },
+      "0.233 to 0.316": {
+       "rows": 17015,
+       "past_declines": 826,
+       "base_decline_rate": 0.0485,
+       "approval_rate": 0.9097,
+       "decline_capture": 0.3765,
+       "false_decline_rate": 0.0757,
+       "precision": 0.2023,
+       "ranges": {
+        "base_decline_rate": [
+         0.0452,
+         0.0515
+        ],
+        "approval_rate": [
+         0.9054,
+         0.9139
+        ],
+        "decline_capture": [
+         0.3441,
+         0.4083
+        ],
+        "false_decline_rate": [
+         0.0719,
+         0.0799
+        ],
+        "precision": [
+         0.1818,
+         0.2212
+        ]
+       }
+      },
+      "0.316 to 0.986": {
+       "rows": 17777,
+       "past_declines": 938,
+       "base_decline_rate": 0.0528,
+       "approval_rate": 0.8917,
+       "decline_capture": 0.3667,
+       "false_decline_rate": 0.0939,
+       "precision": 0.1787,
+       "ranges": {
+        "base_decline_rate": [
+         0.0496,
+         0.0561
+        ],
+        "approval_rate": [
+         0.8871,
+         0.8964
+        ],
+        "decline_capture": [
+         0.3358,
+         0.3981
+        ],
+        "false_decline_rate": [
+         0.0894,
+         0.0984
+        ],
+        "precision": [
+         0.1612,
+         0.1965
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0292,
+       "range": [
+        0.0232,
+        0.0353
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0257,
+       "range": [
+        0.0197,
+        0.0319
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0858,
+       "range": [
+        0.0562,
+        0.1322
+       ]
+      }
+     },
+     "gap_change_vs_old": {
+      "parity_gap": {
+       "value": 0.0094,
+       "range": [
+        0.004,
+        0.0124
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0061,
+       "range": [
+        -0.0,
+        0.0111
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0059,
+       "range": [
+        -0.0179,
+        0.0274
+       ]
+      }
+     }
+    }
+   },
+   "sex_ratio": {
+    "old": {
+     "groups": {
+      "767 to 909": {
+       "rows": 17338,
+       "past_declines": 1074,
+       "base_decline_rate": 0.0619,
+       "approval_rate": 0.8862,
+       "decline_capture": 0.3873,
+       "false_decline_rate": 0.0957,
+       "precision": 0.2108,
+       "ranges": {
+        "base_decline_rate": [
+         0.0584,
+         0.0656
+        ],
+        "approval_rate": [
+         0.8815,
+         0.891
+        ],
+        "decline_capture": [
+         0.3591,
+         0.4153
+        ],
+        "false_decline_rate": [
+         0.0913,
+         0.1004
+        ],
+        "precision": [
+         0.1939,
+         0.2297
+        ]
+       }
+      },
+      "909 to 943": {
+       "rows": 17257,
+       "past_declines": 805,
+       "base_decline_rate": 0.0466,
+       "approval_rate": 0.9309,
+       "decline_capture": 0.2944,
+       "false_decline_rate": 0.058,
+       "precision": 0.1988,
+       "ranges": {
+        "base_decline_rate": [
+         0.0437,
+         0.0498
+        ],
+        "approval_rate": [
+         0.9271,
+         0.9348
+        ],
+        "decline_capture": [
+         0.2647,
+         0.3246
+        ],
+        "false_decline_rate": [
+         0.0543,
+         0.0617
+        ],
+        "precision": [
+         0.1777,
+         0.2217
+        ]
+       }
+      },
+      "943 to 963": {
+       "rows": 17212,
+       "past_declines": 942,
+       "base_decline_rate": 0.0547,
+       "approval_rate": 0.8817,
+       "decline_capture": 0.4597,
+       "false_decline_rate": 0.0985,
+       "precision": 0.2127,
+       "ranges": {
+        "base_decline_rate": [
+         0.0513,
+         0.0582
+        ],
+        "approval_rate": [
+         0.8765,
+         0.8868
+        ],
+        "decline_capture": [
+         0.4272,
+         0.4905
+        ],
+        "false_decline_rate": [
+         0.0939,
+         0.1034
+        ],
+        "precision": [
+         0.1944,
+         0.2303
+        ]
+       }
+      },
+      "963 to 992": {
+       "rows": 17301,
+       "past_declines": 982,
+       "base_decline_rate": 0.0568,
+       "approval_rate": 0.8868,
+       "decline_capture": 0.3564,
+       "false_decline_rate": 0.0985,
+       "precision": 0.1788,
+       "ranges": {
+        "base_decline_rate": [
+         0.0533,
+         0.0603
+        ],
+        "approval_rate": [
+         0.8823,
+         0.8914
+        ],
+        "decline_capture": [
+         0.3266,
+         0.3857
+        ],
+        "false_decline_rate": [
+         0.0942,
+         0.1029
+        ],
+        "precision": [
+         0.1615,
+         0.1949
+        ]
+       }
+      },
+      "992 to 1.14e+03": {
+       "rows": 17628,
+       "past_declines": 755,
+       "base_decline_rate": 0.0428,
+       "approval_rate": 0.9404,
+       "decline_capture": 0.2583,
+       "false_decline_rate": 0.0507,
+       "precision": 0.1855,
+       "ranges": {
+        "base_decline_rate": [
+         0.0397,
+         0.0459
+        ],
+        "approval_rate": [
+         0.9369,
+         0.944
+        ],
+        "decline_capture": [
+         0.2257,
+         0.2916
+        ],
+        "false_decline_rate": [
+         0.0475,
+         0.054
+        ],
+        "precision": [
+         0.1626,
+         0.21
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0587,
+       "range": [
+        0.0533,
+        0.0655
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0478,
+       "range": [
+        0.0442,
+        0.0543
+       ]
+      },
+      "capture_gap": {
+       "value": 0.2014,
+       "range": [
+        0.1566,
+        0.246
+       ]
+      }
+     }
+    },
+    "v2": {
+     "groups": {
+      "767 to 909": {
+       "rows": 17338,
+       "past_declines": 1074,
+       "base_decline_rate": 0.0619,
+       "approval_rate": 0.8672,
+       "decline_capture": 0.4171,
+       "false_decline_rate": 0.1141,
+       "precision": 0.1945,
+       "ranges": {
+        "base_decline_rate": [
+         0.0584,
+         0.0656
+        ],
+        "approval_rate": [
+         0.8621,
+         0.8723
+        ],
+        "decline_capture": [
+         0.3893,
+         0.4451
+        ],
+        "false_decline_rate": [
+         0.1092,
+         0.1191
+        ],
+        "precision": [
+         0.1798,
+         0.2121
+        ]
+       }
+      },
+      "909 to 943": {
+       "rows": 17257,
+       "past_declines": 805,
+       "base_decline_rate": 0.0466,
+       "approval_rate": 0.9196,
+       "decline_capture": 0.3391,
+       "false_decline_rate": 0.0678,
+       "precision": 0.1967,
+       "ranges": {
+        "base_decline_rate": [
+         0.0437,
+         0.0498
+        ],
+        "approval_rate": [
+         0.9152,
+         0.9235
+        ],
+        "decline_capture": [
+         0.3077,
+         0.3701
+        ],
+        "false_decline_rate": [
+         0.0637,
+         0.0717
+        ],
+        "precision": [
+         0.1772,
+         0.218
+        ]
+       }
+      },
+      "943 to 963": {
+       "rows": 17212,
+       "past_declines": 942,
+       "base_decline_rate": 0.0547,
+       "approval_rate": 0.8726,
+       "decline_capture": 0.4841,
+       "false_decline_rate": 0.1068,
+       "precision": 0.2079,
+       "ranges": {
+        "base_decline_rate": [
+         0.0513,
+         0.0582
+        ],
+        "approval_rate": [
+         0.8675,
+         0.8779
+        ],
+        "decline_capture": [
+         0.4527,
+         0.515
+        ],
+        "false_decline_rate": [
+         0.1019,
+         0.1115
+        ],
+        "precision": [
+         0.1907,
+         0.2251
+        ]
+       }
+      },
+      "963 to 992": {
+       "rows": 17301,
+       "past_declines": 982,
+       "base_decline_rate": 0.0568,
+       "approval_rate": 0.8767,
+       "decline_capture": 0.3992,
+       "false_decline_rate": 0.1067,
+       "precision": 0.1838,
+       "ranges": {
+        "base_decline_rate": [
+         0.0533,
+         0.0603
+        ],
+        "approval_rate": [
+         0.872,
+         0.8815
+        ],
+        "decline_capture": [
+         0.369,
+         0.4284
+        ],
+        "false_decline_rate": [
+         0.1021,
+         0.1114
+        ],
+        "precision": [
+         0.1675,
+         0.1995
+        ]
+       }
+      },
+      "992 to 1.14e+03": {
+       "rows": 17628,
+       "past_declines": 755,
+       "base_decline_rate": 0.0428,
+       "approval_rate": 0.9335,
+       "decline_capture": 0.2781,
+       "false_decline_rate": 0.057,
+       "precision": 0.1792,
+       "ranges": {
+        "base_decline_rate": [
+         0.0397,
+         0.0459
+        ],
+        "approval_rate": [
+         0.9299,
+         0.9372
+        ],
+        "decline_capture": [
+         0.2464,
+         0.311
+        ],
+        "false_decline_rate": [
+         0.0535,
+         0.0605
+        ],
+        "precision": [
+         0.1573,
+         0.2024
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0663,
+       "range": [
+        0.0604,
+        0.0722
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.057,
+       "range": [
+        0.0511,
+        0.0627
+       ]
+      },
+      "capture_gap": {
+       "value": 0.2059,
+       "range": [
+        0.1605,
+        0.2508
+       ]
+      }
+     },
+     "gap_change_vs_old": {
+      "parity_gap": {
+       "value": 0.0076,
+       "range": [
+        0.0013,
+        0.0134
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0092,
+       "range": [
+        0.0018,
+        0.0133
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0045,
+       "range": [
+        -0.0216,
+        0.0287
+       ]
+      }
+     }
+    },
+    "v2_fair": {
+     "groups": {
+      "767 to 909": {
+       "rows": 17338,
+       "past_declines": 1074,
+       "base_decline_rate": 0.0619,
+       "approval_rate": 0.8692,
+       "decline_capture": 0.4181,
+       "false_decline_rate": 0.1118,
+       "precision": 0.1981,
+       "ranges": {
+        "base_decline_rate": [
+         0.0584,
+         0.0656
+        ],
+        "approval_rate": [
+         0.8641,
+         0.8746
+        ],
+        "decline_capture": [
+         0.3893,
+         0.4466
+        ],
+        "false_decline_rate": [
+         0.1069,
+         0.1171
+        ],
+        "precision": [
+         0.1828,
+         0.2154
+        ]
+       }
+      },
+      "909 to 943": {
+       "rows": 17257,
+       "past_declines": 805,
+       "base_decline_rate": 0.0466,
+       "approval_rate": 0.9219,
+       "decline_capture": 0.3329,
+       "false_decline_rate": 0.0656,
+       "precision": 0.199,
+       "ranges": {
+        "base_decline_rate": [
+         0.0437,
+         0.0498
+        ],
+        "approval_rate": [
+         0.9178,
+         0.9258
+        ],
+        "decline_capture": [
+         0.3021,
+         0.3649
+        ],
+        "false_decline_rate": [
+         0.0616,
+         0.0697
+        ],
+        "precision": [
+         0.1789,
+         0.2204
+        ]
+       }
+      },
+      "943 to 963": {
+       "rows": 17212,
+       "past_declines": 942,
+       "base_decline_rate": 0.0547,
+       "approval_rate": 0.874,
+       "decline_capture": 0.4788,
+       "false_decline_rate": 0.1055,
+       "precision": 0.208,
+       "ranges": {
+        "base_decline_rate": [
+         0.0513,
+         0.0582
+        ],
+        "approval_rate": [
+         0.8687,
+         0.8792
+        ],
+        "decline_capture": [
+         0.4482,
+         0.5101
+        ],
+        "false_decline_rate": [
+         0.1008,
+         0.1106
+        ],
+        "precision": [
+         0.191,
+         0.2256
+        ]
+       }
+      },
+      "963 to 992": {
+       "rows": 17301,
+       "past_declines": 982,
+       "base_decline_rate": 0.0568,
+       "approval_rate": 0.8776,
+       "decline_capture": 0.3931,
+       "false_decline_rate": 0.1061,
+       "precision": 0.1822,
+       "ranges": {
+        "base_decline_rate": [
+         0.0533,
+         0.0603
+        ],
+        "approval_rate": [
+         0.8727,
+         0.882
+        ],
+        "decline_capture": [
+         0.3626,
+         0.4218
+        ],
+        "false_decline_rate": [
+         0.1016,
+         0.1107
+        ],
+        "precision": [
+         0.1664,
+         0.1989
+        ]
+       }
+      },
+      "992 to 1.14e+03": {
+       "rows": 17628,
+       "past_declines": 755,
+       "base_decline_rate": 0.0428,
+       "approval_rate": 0.9363,
+       "decline_capture": 0.2675,
+       "false_decline_rate": 0.0546,
+       "precision": 0.1799,
+       "ranges": {
+        "base_decline_rate": [
+         0.0397,
+         0.0459
+        ],
+        "approval_rate": [
+         0.9328,
+         0.9401
+        ],
+        "decline_capture": [
+         0.2377,
+         0.3007
+        ],
+        "false_decline_rate": [
+         0.051,
+         0.058
+        ],
+        "precision": [
+         0.1574,
+         0.2023
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.067,
+       "range": [
+        0.0609,
+        0.073
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0572,
+       "range": [
+        0.0518,
+        0.0629
+       ]
+      },
+      "capture_gap": {
+       "value": 0.2112,
+       "range": [
+        0.1653,
+        0.257
+       ]
+      }
+     },
+     "gap_change_vs_old": {
+      "parity_gap": {
+       "value": 0.0083,
+       "range": [
+        0.0026,
+        0.0141
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0094,
+       "range": [
+        0.0026,
+        0.013
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0098,
+       "range": [
+        -0.0131,
+        0.0302
+       ]
+      }
+     }
+    }
+   }
+  },
+  "test": {
+   "gender": {
+    "old": {
+     "groups": {
+      "Female": {
+       "rows": 5109,
+       "past_declines": 270,
+       "base_decline_rate": 0.0528,
+       "approval_rate": 0.9088,
+       "decline_capture": 0.3815,
+       "false_decline_rate": 0.075,
+       "precision": 0.221,
+       "ranges": {
+        "base_decline_rate": [
+         0.0471,
+         0.0589
+        ],
+        "approval_rate": [
+         0.9007,
+         0.9167
+        ],
+        "decline_capture": [
+         0.3253,
+         0.44
+        ],
+        "false_decline_rate": [
+         0.0674,
+         0.0828
+        ],
+        "precision": [
+         0.1858,
+         0.2584
+        ]
+       }
+      },
+      "Male": {
+       "rows": 16577,
+       "past_declines": 870,
+       "base_decline_rate": 0.0525,
+       "approval_rate": 0.9049,
+       "decline_capture": 0.3678,
+       "false_decline_rate": 0.08,
+       "precision": 0.2029,
+       "ranges": {
+        "base_decline_rate": [
+         0.049,
+         0.0556
+        ],
+        "approval_rate": [
+         0.9006,
+         0.9095
+        ],
+        "decline_capture": [
+         0.3358,
+         0.3968
+        ],
+        "false_decline_rate": [
+         0.0758,
+         0.0841
+        ],
+        "precision": [
+         0.1831,
+         0.2216
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0039,
+       "range": [
+        0.0002,
+        0.0128
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.005,
+       "range": [
+        0.0003,
+        0.0134
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0137,
+       "range": [
+        0.0012,
+        0.0825
+       ]
+      }
+     }
+    },
+    "v2": {
+     "groups": {
+      "Female": {
+       "rows": 5109,
+       "past_declines": 270,
+       "base_decline_rate": 0.0528,
+       "approval_rate": 0.8978,
+       "decline_capture": 0.3889,
+       "false_decline_rate": 0.0862,
+       "precision": 0.2011,
+       "ranges": {
+        "base_decline_rate": [
+         0.0471,
+         0.0589
+        ],
+        "approval_rate": [
+         0.8893,
+         0.9061
+        ],
+        "decline_capture": [
+         0.3367,
+         0.4489
+        ],
+        "false_decline_rate": [
+         0.0779,
+         0.0946
+        ],
+        "precision": [
+         0.1694,
+         0.2357
+        ]
+       }
+      },
+      "Male": {
+       "rows": 16577,
+       "past_declines": 870,
+       "base_decline_rate": 0.0525,
+       "approval_rate": 0.8951,
+       "decline_capture": 0.392,
+       "false_decline_rate": 0.089,
+       "precision": 0.1961,
+       "ranges": {
+        "base_decline_rate": [
+         0.049,
+         0.0556
+        ],
+        "approval_rate": [
+         0.8906,
+         0.8996
+        ],
+        "decline_capture": [
+         0.3566,
+         0.424
+        ],
+        "false_decline_rate": [
+         0.0848,
+         0.0934
+        ],
+        "precision": [
+         0.1767,
+         0.214
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0027,
+       "range": [
+        0.0002,
+        0.0123
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0028,
+       "range": [
+        0.0002,
+        0.0125
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0031,
+       "range": [
+        0.0012,
+        0.0787
+       ]
+      }
+     },
+     "gap_change_vs_old": {
+      "parity_gap": {
+       "value": -0.0012,
+       "range": [
+        -0.0051,
+        0.0043
+       ]
+      },
+      "opportunity_gap": {
+       "value": -0.0022,
+       "range": [
+        -0.0059,
+        0.0043
+       ]
+      },
+      "capture_gap": {
+       "value": -0.0106,
+       "range": [
+        -0.0409,
+        0.0389
+       ]
+      }
+     }
+    },
+    "v2_fair": {
+     "groups": {
+      "Female": {
+       "rows": 5109,
+       "past_declines": 270,
+       "base_decline_rate": 0.0528,
+       "approval_rate": 0.8992,
+       "decline_capture": 0.3852,
+       "false_decline_rate": 0.0849,
+       "precision": 0.2019,
+       "ranges": {
+        "base_decline_rate": [
+         0.0471,
+         0.0589
+        ],
+        "approval_rate": [
+         0.8907,
+         0.9075
+        ],
+        "decline_capture": [
+         0.3289,
+         0.4445
+        ],
+        "false_decline_rate": [
+         0.077,
+         0.0929
+        ],
+        "precision": [
+         0.1691,
+         0.2365
+        ]
+       }
+      },
+      "Male": {
+       "rows": 16577,
+       "past_declines": 870,
+       "base_decline_rate": 0.0525,
+       "approval_rate": 0.8952,
+       "decline_capture": 0.3908,
+       "false_decline_rate": 0.089,
+       "precision": 0.1956,
+       "ranges": {
+        "base_decline_rate": [
+         0.049,
+         0.0556
+        ],
+        "approval_rate": [
+         0.8907,
+         0.8997
+        ],
+        "decline_capture": [
+         0.357,
+         0.4214
+        ],
+        "false_decline_rate": [
+         0.0846,
+         0.0932
+        ],
+        "precision": [
+         0.1764,
+         0.2133
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.004,
+       "range": [
+        0.0003,
+        0.0133
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0041,
+       "range": [
+        0.0001,
+        0.013
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0056,
+       "range": [
+        0.0012,
+        0.0782
+       ]
+      }
+     },
+     "gap_change_vs_old": {
+      "parity_gap": {
+       "value": 0.0001,
+       "range": [
+        -0.0041,
+        0.0045
+       ]
+      },
+      "opportunity_gap": {
+       "value": -0.0009,
+       "range": [
+        -0.0049,
+        0.0038
+       ]
+      },
+      "capture_gap": {
+       "value": -0.0081,
+       "range": [
+        -0.046,
+        0.0414
+       ]
+      }
+     }
+    }
+   },
+   "sc_st_share": {
+    "old": {
+     "groups": {
+      "0.008 to 0.154": {
+       "rows": 4265,
+       "past_declines": 222,
+       "base_decline_rate": 0.0521,
+       "approval_rate": 0.895,
+       "decline_capture": 0.4189,
+       "false_decline_rate": 0.0878,
+       "precision": 0.2076,
+       "ranges": {
+        "base_decline_rate": [
+         0.0454,
+         0.0587
+        ],
+        "approval_rate": [
+         0.8854,
+         0.904
+        ],
+        "decline_capture": [
+         0.3519,
+         0.4831
+        ],
+        "false_decline_rate": [
+         0.0791,
+         0.0968
+        ],
+        "precision": [
+         0.1699,
+         0.2467
+        ]
+       }
+      },
+      "0.154 to 0.197": {
+       "rows": 4365,
+       "past_declines": 231,
+       "base_decline_rate": 0.0529,
+       "approval_rate": 0.9182,
+       "decline_capture": 0.3333,
+       "false_decline_rate": 0.0677,
+       "precision": 0.2157,
+       "ranges": {
+        "base_decline_rate": [
+         0.0462,
+         0.0599
+        ],
+        "approval_rate": [
+         0.9103,
+         0.926
+        ],
+        "decline_capture": [
+         0.2755,
+         0.3956
+        ],
+        "false_decline_rate": [
+         0.0602,
+         0.0755
+        ],
+        "precision": [
+         0.1751,
+         0.2565
+        ]
+       }
+      },
+      "0.197 to 0.233": {
+       "rows": 4342,
+       "past_declines": 249,
+       "base_decline_rate": 0.0573,
+       "approval_rate": 0.9007,
+       "decline_capture": 0.3454,
+       "false_decline_rate": 0.0843,
+       "precision": 0.1995,
+       "ranges": {
+        "base_decline_rate": [
+         0.0499,
+         0.0635
+        ],
+        "approval_rate": [
+         0.892,
+         0.9102
+        ],
+        "decline_capture": [
+         0.2863,
+         0.404
+        ],
+        "false_decline_rate": [
+         0.0756,
+         0.0929
+        ],
+        "precision": [
+         0.1624,
+         0.2375
+        ]
+       }
+      },
+      "0.233 to 0.316": {
+       "rows": 4252,
+       "past_declines": 217,
+       "base_decline_rate": 0.051,
+       "approval_rate": 0.9207,
+       "decline_capture": 0.3548,
+       "false_decline_rate": 0.0644,
+       "precision": 0.2285,
+       "ranges": {
+        "base_decline_rate": [
+         0.0448,
+         0.0578
+        ],
+        "approval_rate": [
+         0.9129,
+         0.9291
+        ],
+        "decline_capture": [
+         0.2933,
+         0.4224
+        ],
+        "false_decline_rate": [
+         0.0571,
+         0.0716
+        ],
+        "precision": [
+         0.1815,
+         0.2736
+        ]
+       }
+      },
+      "0.316 to 0.986": {
+       "rows": 4462,
+       "past_declines": 221,
+       "base_decline_rate": 0.0495,
+       "approval_rate": 0.8947,
+       "decline_capture": 0.4072,
+       "false_decline_rate": 0.0896,
+       "precision": 0.1915,
+       "ranges": {
+        "base_decline_rate": [
+         0.0432,
+         0.0554
+        ],
+        "approval_rate": [
+         0.8859,
+         0.9033
+        ],
+        "decline_capture": [
+         0.345,
+         0.4674
+        ],
+        "false_decline_rate": [
+         0.0807,
+         0.0981
+        ],
+        "precision": [
+         0.1559,
+         0.2267
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0261,
+       "range": [
+        0.0201,
+        0.04
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0252,
+       "range": [
+        0.019,
+        0.0374
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0856,
+       "range": [
+        0.0544,
+        0.1869
+       ]
+      }
+     }
+    },
+    "v2": {
+     "groups": {
+      "0.008 to 0.154": {
+       "rows": 4265,
+       "past_declines": 222,
+       "base_decline_rate": 0.0521,
+       "approval_rate": 0.8884,
+       "decline_capture": 0.4189,
+       "false_decline_rate": 0.0947,
+       "precision": 0.1954,
+       "ranges": {
+        "base_decline_rate": [
+         0.0454,
+         0.0587
+        ],
+        "approval_rate": [
+         0.8785,
+         0.8983
+        ],
+        "decline_capture": [
+         0.3516,
+         0.4805
+        ],
+        "false_decline_rate": [
+         0.0855,
+         0.1039
+        ],
+        "precision": [
+         0.1615,
+         0.232
+        ]
+       }
+      },
+      "0.154 to 0.197": {
+       "rows": 4365,
+       "past_declines": 231,
+       "base_decline_rate": 0.0529,
+       "approval_rate": 0.9084,
+       "decline_capture": 0.3506,
+       "false_decline_rate": 0.0772,
+       "precision": 0.2025,
+       "ranges": {
+        "base_decline_rate": [
+         0.0462,
+         0.0599
+        ],
+        "approval_rate": [
+         0.8998,
+         0.9167
+        ],
+        "decline_capture": [
+         0.2892,
+         0.4138
+        ],
+        "false_decline_rate": [
+         0.0694,
+         0.0852
+        ],
+        "precision": [
+         0.1646,
+         0.2409
+        ]
+       }
+      },
+      "0.197 to 0.233": {
+       "rows": 4342,
+       "past_declines": 249,
+       "base_decline_rate": 0.0573,
+       "approval_rate": 0.8869,
+       "decline_capture": 0.4137,
+       "false_decline_rate": 0.0948,
+       "precision": 0.2098,
+       "ranges": {
+        "base_decline_rate": [
+         0.0499,
+         0.0635
+        ],
+        "approval_rate": [
+         0.8779,
+         0.8959
+        ],
+        "decline_capture": [
+         0.3518,
+         0.477
+        ],
+        "false_decline_rate": [
+         0.0864,
+         0.1034
+        ],
+        "precision": [
+         0.1746,
+         0.2458
+        ]
+       }
+      },
+      "0.233 to 0.316": {
+       "rows": 4252,
+       "past_declines": 217,
+       "base_decline_rate": 0.051,
+       "approval_rate": 0.9118,
+       "decline_capture": 0.3594,
+       "false_decline_rate": 0.0736,
+       "precision": 0.208,
+       "ranges": {
+        "base_decline_rate": [
+         0.0448,
+         0.0578
+        ],
+        "approval_rate": [
+         0.9039,
+         0.9202
+        ],
+        "decline_capture": [
+         0.2989,
+         0.4286
+        ],
+        "false_decline_rate": [
+         0.0658,
+         0.0814
+        ],
+        "precision": [
+         0.1657,
+         0.248
+        ]
+       }
+      },
+      "0.316 to 0.986": {
+       "rows": 4462,
+       "past_declines": 221,
+       "base_decline_rate": 0.0495,
+       "approval_rate": 0.8837,
+       "decline_capture": 0.4118,
+       "false_decline_rate": 0.1009,
+       "precision": 0.1753,
+       "ranges": {
+        "base_decline_rate": [
+         0.0432,
+         0.0554
+        ],
+        "approval_rate": [
+         0.8743,
+         0.8927
+        ],
+        "decline_capture": [
+         0.3498,
+         0.4739
+        ],
+        "false_decline_rate": [
+         0.092,
+         0.1098
+        ],
+        "precision": [
+         0.142,
+         0.2055
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0281,
+       "range": [
+        0.0205,
+        0.0415
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0273,
+       "range": [
+        0.0195,
+        0.0403
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0683,
+       "range": [
+        0.044,
+        0.1777
+       ]
+      }
+     },
+     "gap_change_vs_old": {
+      "parity_gap": {
+       "value": 0.002,
+       "range": [
+        -0.0058,
+        0.0086
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0021,
+       "range": [
+        -0.0052,
+        0.0083
+       ]
+      },
+      "capture_gap": {
+       "value": -0.0173,
+       "range": [
+        -0.0682,
+        0.0587
+       ]
+      }
+     }
+    },
+    "v2_fair": {
+     "groups": {
+      "0.008 to 0.154": {
+       "rows": 4265,
+       "past_declines": 222,
+       "base_decline_rate": 0.0521,
+       "approval_rate": 0.8863,
+       "decline_capture": 0.4414,
+       "false_decline_rate": 0.0957,
+       "precision": 0.2021,
+       "ranges": {
+        "base_decline_rate": [
+         0.0454,
+         0.0587
+        ],
+        "approval_rate": [
+         0.8766,
+         0.8961
+        ],
+        "decline_capture": [
+         0.3738,
+         0.505
+        ],
+        "false_decline_rate": [
+         0.0864,
+         0.105
+        ],
+        "precision": [
+         0.1677,
+         0.2397
+        ]
+       }
+      },
+      "0.154 to 0.197": {
+       "rows": 4365,
+       "past_declines": 231,
+       "base_decline_rate": 0.0529,
+       "approval_rate": 0.9102,
+       "decline_capture": 0.342,
+       "false_decline_rate": 0.0757,
+       "precision": 0.2015,
+       "ranges": {
+        "base_decline_rate": [
+         0.0462,
+         0.0599
+        ],
+        "approval_rate": [
+         0.9019,
+         0.9187
+        ],
+        "decline_capture": [
+         0.2798,
+         0.4074
+        ],
+        "false_decline_rate": [
+         0.0682,
+         0.0835
+        ],
+        "precision": [
+         0.1635,
+         0.2423
+        ]
+       }
+      },
+      "0.197 to 0.233": {
+       "rows": 4342,
+       "past_declines": 249,
+       "base_decline_rate": 0.0573,
+       "approval_rate": 0.8865,
+       "decline_capture": 0.4016,
+       "false_decline_rate": 0.096,
+       "precision": 0.2028,
+       "ranges": {
+        "base_decline_rate": [
+         0.0499,
+         0.0635
+        ],
+        "approval_rate": [
+         0.8771,
+         0.8958
+        ],
+        "decline_capture": [
+         0.3432,
+         0.4615
+        ],
+        "false_decline_rate": [
+         0.0876,
+         0.1053
+        ],
+        "precision": [
+         0.1681,
+         0.2381
+        ]
+       }
+      },
+      "0.233 to 0.316": {
+       "rows": 4252,
+       "past_declines": 217,
+       "base_decline_rate": 0.051,
+       "approval_rate": 0.9118,
+       "decline_capture": 0.3594,
+       "false_decline_rate": 0.0736,
+       "precision": 0.208,
+       "ranges": {
+        "base_decline_rate": [
+         0.0448,
+         0.0578
+        ],
+        "approval_rate": [
+         0.9038,
+         0.9203
+        ],
+        "decline_capture": [
+         0.2952,
+         0.4258
+        ],
+        "false_decline_rate": [
+         0.0658,
+         0.0814
+        ],
+        "precision": [
+         0.1667,
+         0.2479
+        ]
+       }
+      },
+      "0.316 to 0.986": {
+       "rows": 4462,
+       "past_declines": 221,
+       "base_decline_rate": 0.0495,
+       "approval_rate": 0.8861,
+       "decline_capture": 0.4027,
+       "false_decline_rate": 0.0988,
+       "precision": 0.1752,
+       "ranges": {
+        "base_decline_rate": [
+         0.0432,
+         0.0554
+        ],
+        "approval_rate": [
+         0.8764,
+         0.8955
+        ],
+        "decline_capture": [
+         0.3431,
+         0.4661
+        ],
+        "false_decline_rate": [
+         0.0896,
+         0.1079
+        ],
+        "precision": [
+         0.1413,
+         0.2059
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0257,
+       "range": [
+        0.0212,
+        0.0412
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0252,
+       "range": [
+        0.0198,
+        0.039
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0995,
+       "range": [
+        0.0535,
+        0.2006
+       ]
+      }
+     },
+     "gap_change_vs_old": {
+      "parity_gap": {
+       "value": -0.0004,
+       "range": [
+        -0.0055,
+        0.0088
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0,
+       "range": [
+        -0.0055,
+        0.007
+       ]
+      },
+      "capture_gap": {
+       "value": 0.0139,
+       "range": [
+        -0.0576,
+        0.0561
+       ]
+      }
+     }
+    }
+   },
+   "sex_ratio": {
+    "old": {
+     "groups": {
+      "767 to 909": {
+       "rows": 4297,
+       "past_declines": 262,
+       "base_decline_rate": 0.061,
+       "approval_rate": 0.8904,
+       "decline_capture": 0.3855,
+       "false_decline_rate": 0.0917,
+       "precision": 0.2144,
+       "ranges": {
+        "base_decline_rate": [
+         0.0542,
+         0.0683
+        ],
+        "approval_rate": [
+         0.8816,
+         0.8997
+        ],
+        "decline_capture": [
+         0.3282,
+         0.4386
+        ],
+        "false_decline_rate": [
+         0.0831,
+         0.1004
+        ],
+        "precision": [
+         0.1773,
+         0.2511
+        ]
+       }
+      },
+      "909 to 943": {
+       "rows": 4250,
+       "past_declines": 200,
+       "base_decline_rate": 0.0471,
+       "approval_rate": 0.9278,
+       "decline_capture": 0.345,
+       "false_decline_rate": 0.0588,
+       "precision": 0.2248,
+       "ranges": {
+        "base_decline_rate": [
+         0.041,
+         0.0529
+        ],
+        "approval_rate": [
+         0.9201,
+         0.9351
+        ],
+        "decline_capture": [
+         0.2811,
+         0.4109
+        ],
+        "false_decline_rate": [
+         0.0521,
+         0.0659
+        ],
+        "precision": [
+         0.1812,
+         0.2733
+        ]
+       }
+      },
+      "943 to 963": {
+       "rows": 4344,
+       "past_declines": 234,
+       "base_decline_rate": 0.0539,
+       "approval_rate": 0.8778,
+       "decline_capture": 0.5043,
+       "false_decline_rate": 0.1005,
+       "precision": 0.2222,
+       "ranges": {
+        "base_decline_rate": [
+         0.0472,
+         0.0601
+        ],
+        "approval_rate": [
+         0.868,
+         0.8874
+        ],
+        "decline_capture": [
+         0.4384,
+         0.5638
+        ],
+        "false_decline_rate": [
+         0.092,
+         0.1098
+        ],
+        "precision": [
+         0.1874,
+         0.2554
+        ]
+       }
+      },
+      "963 to 992": {
+       "rows": 4257,
+       "past_declines": 255,
+       "base_decline_rate": 0.0599,
+       "approval_rate": 0.8858,
+       "decline_capture": 0.3569,
+       "false_decline_rate": 0.0987,
+       "precision": 0.1872,
+       "ranges": {
+        "base_decline_rate": [
+         0.053,
+         0.0673
+        ],
+        "approval_rate": [
+         0.8768,
+         0.8952
+        ],
+        "decline_capture": [
+         0.2939,
+         0.417
+        ],
+        "false_decline_rate": [
+         0.0891,
+         0.1079
+        ],
+        "precision": [
+         0.1519,
+         0.2222
+        ]
+       }
+      },
+      "992 to 1.14e+03": {
+       "rows": 4538,
+       "past_declines": 189,
+       "base_decline_rate": 0.0416,
+       "approval_rate": 0.9454,
+       "decline_capture": 0.2328,
+       "false_decline_rate": 0.0469,
+       "precision": 0.1774,
+       "ranges": {
+        "base_decline_rate": [
+         0.0356,
+         0.047
+        ],
+        "approval_rate": [
+         0.9385,
+         0.9512
+        ],
+        "decline_capture": [
+         0.1739,
+         0.2941
+        ],
+        "false_decline_rate": [
+         0.041,
+         0.0538
+        ],
+        "precision": [
+         0.1315,
+         0.2254
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0676,
+       "range": [
+        0.0576,
+        0.0792
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0536,
+       "range": [
+        0.0462,
+        0.0652
+       ]
+      },
+      "capture_gap": {
+       "value": 0.2715,
+       "range": [
+        0.1876,
+        0.352
+       ]
+      }
+     }
+    },
+    "v2": {
+     "groups": {
+      "767 to 909": {
+       "rows": 4297,
+       "past_declines": 262,
+       "base_decline_rate": 0.061,
+       "approval_rate": 0.8694,
+       "decline_capture": 0.4389,
+       "false_decline_rate": 0.1105,
+       "precision": 0.205,
+       "ranges": {
+        "base_decline_rate": [
+         0.0542,
+         0.0683
+        ],
+        "approval_rate": [
+         0.8598,
+         0.8793
+        ],
+        "decline_capture": [
+         0.3815,
+         0.496
+        ],
+        "false_decline_rate": [
+         0.1008,
+         0.12
+        ],
+        "precision": [
+         0.174,
+         0.2391
+        ]
+       }
+      },
+      "909 to 943": {
+       "rows": 4250,
+       "past_declines": 200,
+       "base_decline_rate": 0.0471,
+       "approval_rate": 0.9179,
+       "decline_capture": 0.35,
+       "false_decline_rate": 0.0689,
+       "precision": 0.2006,
+       "ranges": {
+        "base_decline_rate": [
+         0.041,
+         0.0529
+        ],
+        "approval_rate": [
+         0.9097,
+         0.9258
+        ],
+        "decline_capture": [
+         0.2857,
+         0.419
+        ],
+        "false_decline_rate": [
+         0.0611,
+         0.077
+        ],
+        "precision": [
+         0.1607,
+         0.2431
+        ]
+       }
+      },
+      "943 to 963": {
+       "rows": 4344,
+       "past_declines": 234,
+       "base_decline_rate": 0.0539,
+       "approval_rate": 0.8738,
+       "decline_capture": 0.5043,
+       "false_decline_rate": 0.1046,
+       "precision": 0.2153,
+       "ranges": {
+        "base_decline_rate": [
+         0.0472,
+         0.0601
+        ],
+        "approval_rate": [
+         0.8637,
+         0.8838
+        ],
+        "decline_capture": [
+         0.4398,
+         0.5633
+        ],
+        "false_decline_rate": [
+         0.0958,
+         0.114
+        ],
+        "precision": [
+         0.1811,
+         0.2478
+        ]
+       }
+      },
+      "963 to 992": {
+       "rows": 4257,
+       "past_declines": 255,
+       "base_decline_rate": 0.0599,
+       "approval_rate": 0.8753,
+       "decline_capture": 0.3765,
+       "false_decline_rate": 0.1087,
+       "precision": 0.1808,
+       "ranges": {
+        "base_decline_rate": [
+         0.053,
+         0.0673
+        ],
+        "approval_rate": [
+         0.865,
+         0.885
+        ],
+        "decline_capture": [
+         0.3187,
+         0.436
+        ],
+        "false_decline_rate": [
+         0.0991,
+         0.1179
+        ],
+        "precision": [
+         0.1503,
+         0.2124
+        ]
+       }
+      },
+      "992 to 1.14e+03": {
+       "rows": 4538,
+       "past_declines": 189,
+       "base_decline_rate": 0.0416,
+       "approval_rate": 0.9401,
+       "decline_capture": 0.2487,
+       "false_decline_rate": 0.0517,
+       "precision": 0.1728,
+       "ranges": {
+        "base_decline_rate": [
+         0.0356,
+         0.047
+        ],
+        "approval_rate": [
+         0.9328,
+         0.9463
+        ],
+        "decline_capture": [
+         0.1878,
+         0.3077
+        ],
+        "false_decline_rate": [
+         0.0455,
+         0.0584
+        ],
+        "precision": [
+         0.1283,
+         0.2176
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0706,
+       "range": [
+        0.0616,
+        0.0826
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0588,
+       "range": [
+        0.0506,
+        0.0715
+       ]
+      },
+      "capture_gap": {
+       "value": 0.2556,
+       "range": [
+        0.172,
+        0.3458
+       ]
+      }
+     },
+     "gap_change_vs_old": {
+      "parity_gap": {
+       "value": 0.003,
+       "range": [
+        -0.0052,
+        0.0157
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0052,
+       "range": [
+        -0.0033,
+        0.0161
+       ]
+      },
+      "capture_gap": {
+       "value": -0.0159,
+       "range": [
+        -0.0674,
+        0.0403
+       ]
+      }
+     }
+    },
+    "v2_fair": {
+     "groups": {
+      "767 to 909": {
+       "rows": 4297,
+       "past_declines": 262,
+       "base_decline_rate": 0.061,
+       "approval_rate": 0.8711,
+       "decline_capture": 0.4275,
+       "false_decline_rate": 0.1095,
+       "precision": 0.2022,
+       "ranges": {
+        "base_decline_rate": [
+         0.0542,
+         0.0683
+        ],
+        "approval_rate": [
+         0.8619,
+         0.8812
+        ],
+        "decline_capture": [
+         0.3686,
+         0.4836
+        ],
+        "false_decline_rate": [
+         0.0996,
+         0.1186
+        ],
+        "precision": [
+         0.1698,
+         0.2362
+        ]
+       }
+      },
+      "909 to 943": {
+       "rows": 4250,
+       "past_declines": 200,
+       "base_decline_rate": 0.0471,
+       "approval_rate": 0.9188,
+       "decline_capture": 0.345,
+       "false_decline_rate": 0.0681,
+       "precision": 0.2,
+       "ranges": {
+        "base_decline_rate": [
+         0.041,
+         0.0529
+        ],
+        "approval_rate": [
+         0.9106,
+         0.9269
+        ],
+        "decline_capture": [
+         0.2832,
+         0.4127
+        ],
+        "false_decline_rate": [
+         0.0602,
+         0.0759
+        ],
+        "precision": [
+         0.1613,
+         0.2423
+        ]
+       }
+      },
+      "943 to 963": {
+       "rows": 4344,
+       "past_declines": 234,
+       "base_decline_rate": 0.0539,
+       "approval_rate": 0.872,
+       "decline_capture": 0.5085,
+       "false_decline_rate": 0.1063,
+       "precision": 0.214,
+       "ranges": {
+        "base_decline_rate": [
+         0.0472,
+         0.0601
+        ],
+        "approval_rate": [
+         0.8618,
+         0.8817
+        ],
+        "decline_capture": [
+         0.4458,
+         0.5674
+        ],
+        "false_decline_rate": [
+         0.0977,
+         0.116
+        ],
+        "precision": [
+         0.1791,
+         0.2463
+        ]
+       }
+      },
+      "963 to 992": {
+       "rows": 4257,
+       "past_declines": 255,
+       "base_decline_rate": 0.0599,
+       "approval_rate": 0.8755,
+       "decline_capture": 0.3804,
+       "false_decline_rate": 0.1082,
+       "precision": 0.183,
+       "ranges": {
+        "base_decline_rate": [
+         0.053,
+         0.0673
+        ],
+        "approval_rate": [
+         0.8651,
+         0.8852
+        ],
+        "decline_capture": [
+         0.322,
+         0.4389
+        ],
+        "false_decline_rate": [
+         0.0988,
+         0.1175
+        ],
+        "precision": [
+         0.1521,
+         0.2148
+        ]
+       }
+      },
+      "992 to 1.14e+03": {
+       "rows": 4538,
+       "past_declines": 189,
+       "base_decline_rate": 0.0416,
+       "approval_rate": 0.9409,
+       "decline_capture": 0.2487,
+       "false_decline_rate": 0.0508,
+       "precision": 0.1754,
+       "ranges": {
+        "base_decline_rate": [
+         0.0356,
+         0.047
+        ],
+        "approval_rate": [
+         0.9338,
+         0.9473
+        ],
+        "decline_capture": [
+         0.1899,
+         0.3095
+        ],
+        "false_decline_rate": [
+         0.0446,
+         0.0573
+        ],
+        "precision": [
+         0.1299,
+         0.221
+        ]
+       }
+      }
+     },
+     "gaps": {
+      "parity_gap": {
+       "value": 0.0699,
+       "range": [
+        0.062,
+        0.0825
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0587,
+       "range": [
+        0.0513,
+        0.0715
+       ]
+      },
+      "capture_gap": {
+       "value": 0.2599,
+       "range": [
+        0.1745,
+        0.3462
+       ]
+      }
+     },
+     "gap_change_vs_old": {
+      "parity_gap": {
+       "value": 0.0023,
+       "range": [
+        -0.0036,
+        0.0149
+       ]
+      },
+      "opportunity_gap": {
+       "value": 0.0051,
+       "range": [
+        -0.0013,
+        0.0152
+       ]
+      },
+      "capture_gap": {
+       "value": -0.0116,
+       "range": [
+        -0.0547,
+        0.0375
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

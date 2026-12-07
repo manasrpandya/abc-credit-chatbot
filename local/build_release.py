@@ -1,7 +1,8 @@
 """Builds the zip for the github release: python local/build_release.py
 
-The localhost model (server/creditbot/model_local, about 150 MB, 60 MB zipped) isn't in git, so
-it only reaches people through this zip. Training it needs the data, which isn't shared.
+The localhost model (server/creditbot/model_local, about 115 MB) isn't in git, so it only reaches
+people through this zip. Training it needs the data, which isn't shared. The pincode table it reads
+(server/creditbot/data) is in git and goes in with the rest of server/creditbot.
 """
 import zipfile
 from pathlib import Path
@@ -24,6 +25,8 @@ def main():
         raise SystemExit("build the site first: cd web && npm install && npm run build")
     if not model.exists():
         raise SystemExit("train the localhost model first: python -m pipeline.train_final")
+    if not (root / "server" / "creditbot" / "data" / "pincodes.csv.gz").exists():
+        raise SystemExit("the pincode table is missing: python -m pipeline.places path/to/pincode.csv")
     out.parent.mkdir(exist_ok=True)
     name = "abc-credit-local"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:

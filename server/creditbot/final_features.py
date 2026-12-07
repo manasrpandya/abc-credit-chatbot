@@ -4,6 +4,10 @@ logistic regression. pipeline/train_final.py fits it and final_model.py serves i
 This side uses pandas, unlike features.py, because only the localhost version and the training
 need it. Everything is fitted on training rows and saved as plain json, so nothing here pickles.
 
+Each pincode also brings public facts about its area from places.py: where it is, how built up
+it is, and its district's Census 2011 figures, with the columns about protected groups removed.
+They hold no loan data, so they're looked up, not fitted.
+
 Gender and ID are never read.
 """
 import gzip
@@ -11,6 +15,8 @@ import json
 
 import numpy as np
 import pandas as pd
+
+from . import places
 
 text_fields = ["Qualifications", "Employment_Type", "Pincode", "Product_Code", "Resident_Type",
                "Final_Tier", "Make_Code", "Model_Description", "Model_Variant", "PAST_LOANS_ACTIVE"]
@@ -20,7 +26,10 @@ input_fields = text_fields + number_fields
 # raw categories catboost encodes itself
 catboost_cats = ["Qualifications", "Employment_Type", "Resident_Type", "Final_Tier", "Product_Code",
                  "Make_Code", "Model_Variant", "Model_Description", "PAST_LOANS_ACTIVE",
-                 "pin2", "pin3", "pin4", "Pincode"]
+                 "pin2", "pin3", "pin4", "Pincode", "district", "cell30", "cell100", "cell300"]
+# the area cells and the census district, as text keys
+area_keys = {"cell30": "geo_cluster_30", "cell100": "geo_cluster_100", "cell300": "geo_cluster_300",
+             "district": "district_code"}
 coded_fields = ["Qualifications", "Employment_Type", "Resident_Type", "Product_Code", "Make_Code",
                 "Model_Variant", "Model_Description", "PAST_LOANS_ACTIVE"]
 count_keys = ["Pincode", "pin3", "pin4", "pin5", "Model_Description", "Model_Variant", "pin_model", "pin_prod"]
@@ -150,6 +159,9 @@ def encodings(m=20.0):
              ("tier_prod", "Final_Tier"), ("pin3_ltvb", "pin3"), ("model_ltvb", "Model_Description"),
              ("pin3_model", "pin3")]
     out += [Encoding("te_" + name, [parent, "k_" + name], m) for name, parent in pairs]
+    # nearby pincodes grouped into cells of growing detail, an alternative to the pincode digits
+    cells = ["cell30", "cell100", "cell300"]
+    out += [Encoding("te_cells", cells, m), Encoding("te_cells_pin", cells + ["Pincode"], m)]
     return out
 
 
@@ -179,8 +191,14 @@ class TreeFeatures:
 
     # label-free part
     def repair(self, t):
-        """Fill make, variant, product from the model, and tier from the pincode."""
+        """Fill make, variant, product from the model, and tier from the pincode. Also adds the
+        pincode's area facts (pl_*) and its area keys."""
         t = t.copy()
+        if "pl_lat" not in t:
+            area = places.load().lookup(t["Pincode"]).set_axis(t.index)
+            keys = pd.DataFrame({key: area[c].round().astype("Int64").astype(str).replace("<NA>", "").fillna("")
+                                 for key, c in area_keys.items()})
+            t = pd.concat([t, area.add_prefix("pl_"), keys], axis=1)
         for f in ("Make_Code", "Model_Variant", "Product_Code"):
             miss = t[f] == ""
             if miss.any():
@@ -273,7 +291,11 @@ class TreeFeatures:
             x[k] = t[k]
         for c, table in self.codes.items():
             x["code_" + c.lower()] = _map(t[c], table)
-        return x.astype(float), t
+        # the area around the pincode, and whether the stated tier fits it
+        area = t[[c for c in t.columns if c.startswith("pl_") and c != "pl_district_code"]]
+        fit = pd.DataFrame({"tier_x_urban": t.tier_rank * t.pl_c11_urban_share,
+                            "tier_vs_branch_share": t.tier_rank - 7 * t.pl_po_bo_share})
+        return pd.concat([x, area, fit], axis=1).astype(float), t
 
     # label part
     def fit(self, t, y, seed=0):
@@ -336,14 +358,18 @@ flag_columns = ["age_na", "sal_placeholder", "ltv_round", "loan_round1000", "pas
 category_columns = {"qual": "Qualifications", "emp": "Employment_Type", "prod": "Product_Code",
                     "res": "Resident_Type", "tier": "Final_Tier", "make": "Make_Code",
                     "model": "Model_Description", "variant": "Model_Variant",
-                    "pin2": "pin2", "pin3": "pin3", "pin4": "pin4", "pin6": "Pincode"}
+                    "pin2": "pin2", "pin3": "pin3", "pin4": "pin4", "pin6": "Pincode",
+                    "cell300": "cell300", "district": "district"}
 # levels seen fewer times than this in training are pooled as RARE, so are unseen ones
-min_count = {"pin3": 20, "pin4": 20, "pin6": 15, "model": 10}
+min_count = {"pin3": 20, "pin4": 20, "pin6": 15, "model": 10, "cell300": 20, "district": 20}
 
 
 class LinearFeatures:
     """Inputs of the spline logistic regression: numbers with blanks filled by training medians,
-    flags, and categories with rare levels pooled. Fitted without labels."""
+    flags, and categories with rare levels pooled. Fitted without labels.
+
+    Of the area facts only the cell and the census district go in, as categories. The census
+    numbers themselves made this model slightly worse in cross validation (the trees use them)."""
 
     def fit(self, t, fixed):
         raw = self._raw(t, fixed)

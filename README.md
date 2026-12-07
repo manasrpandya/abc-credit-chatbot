@@ -41,7 +41,7 @@ three steps:
                         missing, it calls the credit model:
                               │
                               ├──► LightGBM ► probability ≥ 11.5% ? declined : approved
-                              │    (localhost: the stacked model, cut-off 13.1%)
+                              │    (localhost: the stacked model, cut-off 12.5%)
                               │               + SHAP reasons, what-if, audit log
                               ▼
                      3. REPLY        language model
@@ -73,10 +73,10 @@ On a 20% test split that was kept locked during model selection (21,686 rows):
 |---|---|---|---|---|---|---|
 | Always approve | 0.500 | 0.053 | 94.7% | 0% | 0% | 0 |
 | Hosted model (LightGBM, cut-off 11.5%) | 0.799 | 0.199 | 87.6% | 18.9% | 41.1% | 0.259 |
-| **Localhost model (stacked, cut-off 13.1%)** | **0.804** | **0.204** | **89.2%** | **20.7%** | **37.1%** | **0.266** |
+| **Localhost model (stacked, cut-off 12.5%)** | **0.805** | **0.204** | **88.5%** | **19.7%** | **39.0%** | **0.262** |
 
 Precision, recall and F1 are for the declined class. The localhost model is the one we'd use for the hidden test set.
-In 5 fold cross validation on the development rows it scores 0.788 AUC, against 0.785 for the hosted one. That split turned out to be a kind one: refitting on 8 other random
+In 5 fold cross validation on the development rows it scores 0.790 AUC, against 0.785 for the hosted one. That split turned out to be a kind one: refitting on 8 other random
 splits gave AUCs of 0.786 to 0.798, so about **0.79** is the fair number to expect on new data. With shuffled labels the
 pipeline scores 0.50, so nothing is leaking.
 
@@ -86,30 +86,41 @@ We tried a lot of models on the development rows (more LightGBM and CatBoost set
 networks) and kept the simplest mix that helped:
 
 - **Trees:** 5 LightGBM models with decline rate encodings fitted out of fold (pincode prefixes from 2 to 6 digits,
-  make, variant and model, and pairs such as pincode area by product), and 5 CatBoost models that encode the
-  categories themselves. Each set is averaged, then the two are averaged on the logit scale.
-- **Linear:** a logistic regression on cubic splines of the numbers and one-hot categories, including pincode prefixes.
-- **Stack:** a logistic regression on the two logits, fitted on out-of-fold predictions: 0.70 × trees + 0.33 × linear.
+  cells of nearby pincodes, make, variant and model, and pairs such as pincode area by product), and 5 CatBoost
+  models that encode the categories themselves, census district included. Both also get public facts about the
+  pincode's area (see [Public data about pincodes](#public-data-about-pincodes)). Each set is averaged, then the two
+  are averaged on the logit scale.
+- **Linear:** a logistic regression on cubic splines of the numbers and one-hot categories, including pincode prefixes,
+  the census district and the area cell.
+- **Stack:** a logistic regression on the two logits, fitted on out-of-fold predictions: 0.75 × trees + 0.27 × linear.
 
 | On the locked test rows | AUC | Avg. precision |
 |---|---|---|
-| LightGBM part | 0.801 | 0.206 |
-| CatBoost part | 0.801 | 0.199 |
-| Trees (both) | 0.803 | 0.204 |
-| Spline logistic | 0.800 | 0.191 |
-| **Stack** | **0.804** | **0.204** |
+| LightGBM part | 0.803 | 0.204 |
+| CatBoost part | 0.803 | 0.200 |
+| Trees (both) | 0.804 | 0.204 |
+| Spline logistic | 0.798 | 0.190 |
+| **Stack** | **0.805** | **0.204** |
 
 The two parts are different enough (the linear one has no trees at all) that stacking adds a little. The gain over
-the hosted model is small, about 0.003 to 0.005 AUC, and we know the metric used on the hidden set isn't given, so we
-picked the cut-off where F1 on the declined class peaks in cross validation, **13.1%**. For reference:
+the hosted model is small, about 0.005 AUC, and we know the metric used on the hidden set isn't given, so we
+picked the cut-off where F1 on the declined class peaks in cross validation, **12.5%**. For reference:
 
 | Cut-off rule (chosen on development rows) | Cut-off | Accuracy | Precision | Recall | F1 | Declined |
 |---|---|---|---|---|---|---|
-| **Best F1 (used)** | **13.1%** | **89.2%** | **20.7%** | **37.1%** | **0.266** | **9.4%** |
-| Lowest cost, a bad approval 8x a lost customer | 10.3% | 85.5% | 17.9% | 49.5% | 0.263 | 14.5% |
-| Best accuracy | 58.4% | 94.8% | 100% | 0.3% | 0.005 | 0.01% |
+| **Best F1 (used)** | **12.5%** | **88.5%** | **19.7%** | **39.0%** | **0.262** | **10.4%** |
+| Lowest cost, a bad approval 8x a lost customer | 10.9% | 86.4% | 18.6% | 47.2% | 0.267 | 13.4% |
+| Best accuracy | 54.9% | 94.8% | 75% | 0.3% | 0.005 | 0.02% |
 
 (Locked test rows.) Best accuracy is just "approve almost everyone", which is why we don't use it.
+
+**The area facts.** The pincode table below, with the columns about protected groups taken out (see
+[Fairness](#fairness)), adds about 0.002 AUC in cross validation: 0.7900 against 0.7877 for the same stack without
+it, better on all 5 folds (+0.0022, with a fold to fold standard error of 0.0003), with average precision and log
+loss better too. The full table, protected columns included, gave 0.7906, so the cleaning costs about a quarter of
+the gain. On the locked test rows the gain is smaller, 0.8045 against 0.8038 AUC, with average precision level and
+F1 at the chosen cut-off a little lower (0.262 against 0.266), all within what that split can tell apart. We kept it
+because the cross validation was clear, and we scored the test rows only once, after deciding.
 `python -m pipeline.train_final` rebuilds all of this, and the numbers are in
 [report/results/final_model.json](report/results/final_model.json).
 
@@ -164,14 +175,14 @@ On localhost the stacked model makes the final call, so the stopping rule was fi
 
 | Setting | Questions, mean (median) | Accuracy | F1 (declined) | Same decision as asking all |
 |---|---|---|---|---|
-| Ask all 8 | 8 (8) | 88.3% | 0.264 | 100% |
-| Hosted rule as it was, stop below 1% | 4.8 (4) | 88.4% | 0.265 | 99.88% |
-| **Refitted, stop below 0.5% (used)** | **5.0 (4)** | **88.4%** | **0.264** | **99.95%** |
-| Refitted, stop below 1% | 4.8 (4) | 88.4% | 0.264 | 99.86% |
+| Ask all 8 | 8 (8) | 87.5% | 0.260 | 100% |
+| Hosted rule as it was, stop below 1% | 4.8 (4) | 87.7% | 0.261 | 99.71% |
+| **Refitted, stop below 0.5% (used)** | **5.1 (4)** | **87.6%** | **0.260** | **99.88%** |
+| Refitted, stop below 1% | 4.9 (4) | 87.7% | 0.261 | 99.77% |
 
-With the refitted rule 11 of 21,686 decisions differ from asking everything: 1 was right with every answer and wrong
-early, 10 the other way round. The chat never asks education or residence, so these numbers have them blank, which
-is why "ask all 8" sits a bit under the table above (0.803 AUC instead of 0.804).
+With the refitted rule 27 of 21,686 decisions differ from asking everything: 4 were right with every answer and
+wrong early, 23 the other way round. The chat never asks education or residence, so these numbers have them blank,
+which is why "ask all 8" sits a bit off the table above (0.804 AUC instead of 0.805).
 
 ## Choosing the cut-off
 
@@ -202,12 +213,65 @@ cost on out-of-fold predictions (11.5%). The ratio is an assumption, and this is
 | Blank tier, make, variant and product cells | Filled from the pincode or model, which determine them |
 | About 14,000 pincodes, most with under 20 rows | Smoothed target encoding on 2 and 3 digit areas, fitted out of fold |
 
-## Groups
+## Public data about pincodes
 
-Error rates on the locked test rows. Gender isn't an input and both groups are close: women 11.2% declined by the model
-and 43% recall, men 11.5% and 40%. Location is an input, and rural and semi-urban applicants get declined about 12% of the
-time against 3 to 7% in the big cities, despite similar historical rates. We haven't resolved that gap, and the report
-discusses it.
+The localhost model also looks up each pincode in a small table of public facts about its area,
+[server/creditbot/data/pincodes.csv.gz](server/creditbot/data/pincodes.csv.gz) (about 0.9 MB, 19,713 pincodes, every
+one in India rather than only those in the training file). Nothing in it comes from the loan data. It's built from:
+
+- **Census of India 2011** district tables (population, urban share, literacy, workers, household assets, banking),
+  joined to pincodes through the Census 2011 district boundaries from [DataMeet](https://github.com/datameet/maps),
+  licensed CC BY 2.5 India.
+- **GeoNames** postal codes and towns over 15,000 people ([geonames.org](https://www.geonames.org)), CC BY 4.0.
+- **India Post** all India pincode directory, published on data.gov.in under the Government Open Data License India:
+  post office counts, the share of branch offices, and coordinates.
+
+From these come the location, distances to the nearest towns and cities, how many pincodes and post offices lie
+nearby, and cells of nearby pincodes (k-means on the coordinates). A pincode that isn't in the table takes the typical
+values of pincodes sharing its first 5, 4 or 3 digits, and a blank one is left blank. The district's sex ratio,
+Scheduled Caste and Scheduled Tribe shares and female literacy are not in the table, and the other census columns
+have had what those explain taken out (see [Fairness](#fairness)). `python -m pipeline.places`
+rebuilds the file from the full joined table. We also tried NFHS-5 district health figures, which added nothing we
+could measure, and their copy has no clear licence, so they're not used.
+
+## Fairness
+
+**Hosted model.** On the locked test rows, gender isn't an input and both groups are close: women 11.2% declined by
+the model and 43% recall, men 11.5% and 40%. Location is an input, and rural and semi-urban applicants get declined
+about 12% of the time against 3 to 7% in the big cities, despite similar historical rates. We haven't resolved that
+gap, and the report discusses it.
+
+**Localhost model.** It also reads Census 2011 facts about the applicant's district, and a few of those describe who
+lives there rather than how people live. What we did:
+
+- **Removed** the district's sex ratio, Scheduled Caste share and Scheduled Tribe share, since they stand in for
+  protected groups, and female literacy, which is measured for women only and with overall literacy gives the gap
+  between women and men. There's no religion column. Gender and ID were never inputs.
+- **Cleaned the rest.** Each other census column was regressed on the three protected columns across all pincodes
+  (a straight line plus a spline) and only the leftover part is kept, so none of them correlates with a protected
+  column any more. This uses no loan data, so the shipped table is already cleaned. Location columns stay as they
+  are, because cleaning coordinates turned out to leak the shares back in.
+- **Kept the protected columns for checking only.** They sit in a separate file,
+  [pipeline/district_groups.csv.gz](pipeline/district_groups.csv.gz), which only the audit reads. A test checks that
+  no such column is a model feature.
+
+`python -m pipeline.fairness` audits the decisions at the cut-off, comparing the stack from before the pincode
+table ("old") with the shipped one. Gaps are the largest group minus the smallest, in percentage points; the approval
+gap is demographic parity, and the false decline gap (approved in the past, declined by the model) is equal
+opportunity. Dev is out of fold on the development rows, test is the locked rows.
+
+| Groups | Past decline rate | Approval gap, dev: old → shipped | Approval gap, test: old → shipped | False decline gap, dev: old → shipped |
+|---|---|---:|---:|---:|
+| Gender | 5.3% and 5.3% | 0.1 → 0.0 | 0.4 → 0.4 | 0.0 → 0.1 |
+| District SC/ST share, fifths | 4.9% to 5.8% | 2.0 → 2.9 | 2.6 → 2.6 | 2.0 → 2.6 |
+| District sex ratio, fifths | 4.3% to 6.2% | 5.9 → 6.7 | 6.8 → 7.0 | 4.8 → 5.7 |
+
+**The trade-off.** The shipped model treats women and men as evenly as the old one. Across district groups its
+approval gaps are about 0.9 points wider on the development rows, which is more than noise, and within noise on the
+locked test rows. Part of the spread is already in the past decisions, whose decline rates range from 4.3% to 6.2%
+across sex ratio fifths. Location still hints at who lives in an area, as the pincode always did. We chose the
+extra 0.002 AUC and say so openly here; per group rates, recall, precision and bootstrap ranges are in
+[report/results/fairness.json](report/results/fairness.json) and section 8 of the report.
 
 ## Run it on your own machine
 
@@ -245,7 +309,7 @@ Then, with `.venv/bin/python` (or `.venv\Scripts\python`) as `python`:
 python -m pytest tests                 # no csv needed
 python -m pipeline.search_fields       # which questions are worth asking
 python -m pipeline.train               # compare models, evaluate, export the hosted model
-python -m pipeline.train_final         # the localhost model, about 35 minutes on 4 threads
+python -m pipeline.train_final         # the localhost model, about 50 minutes on 4 threads
 python -m pipeline.partial             # partial answers model and question policy
 python -m pipeline.partial --final --refit && python -m pipeline.partial --save-final 0.005
 python -m pipeline.stability           # repeat on other splits, shuffled label check
